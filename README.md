@@ -1,4 +1,4 @@
-# Geometric Fade Navigator
+# Geometric Fade Generator
 
 A single-file HTML tool for turning a DXF panel outline into a perforated pattern with fade-based density control. Load a panel exported from Fusion 360 (or any CAD tool), pick a cell shape (hex, triangle, square, diamond, circle, slot, Voronoi), and tune fade layers that shrink or drop perforations as they approach the panel edge, an exclusion feature, or the panel center.
 
@@ -22,11 +22,11 @@ Runs entirely in the browser — no server, no build step, no install.
 
 ## Running it
 
-Just open `geometric-fade-navigator.html` in any modern browser. Or serve the folder over any static HTTP server, e.g.:
+Just open `geometric-fade-generator.html` in any modern browser. Or serve the folder over any static HTTP server, e.g.:
 
 ```
 python3 -m http.server 8765
-open http://localhost:8765/geometric-fade-navigator.html
+open http://localhost:8765/geometric-fade-generator.html
 ```
 
 ## Dependencies
@@ -38,8 +38,8 @@ The tool loads two libraries from a public CDN at runtime. Both are MIT-licensed
 | [dxf-parser](https://github.com/gdsestimating/dxf-parser) v1.1.2 | Parsing input DXF files (LWPOLYLINE, POLYLINE, LINE, ARC, CIRCLE, with OCS + bulge support) | MIT |
 | [@turf/turf](https://turfjs.org/) v6.5.0 | Polygon operations: Voronoi tessellation, centroids, buffers, intersections, point-in-polygon | MIT |
 
-No other dependencies. All CAD/DXF file generation, fade math, geometry sampling (Poisson-disc), and UI is original code in `geometric-fade-navigator.html`.
+No other dependencies. All CAD/DXF file generation, fade math, geometry sampling (Poisson-disc), and UI is original code in `geometric-fade-generator.html`.
 
 ## Project structure
 
-Everything lives in `geometric-fade-navigator.html` — CSS, JavaScript, HTML, all in one file. The `test_*.dxf` files are sample panels for testing.
+Everything lives in `geometric-fade-generator.html` — CSS, JavaScript, HTML, all in one file. The `test_*.dxf` files are sample panels for testing.
