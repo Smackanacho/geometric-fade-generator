@@ -2782,6 +2782,7 @@ bindSliderInput('slotTaperExpSlider', 'slotTaperExp');
 
 // Panel dimensions display beneath the DXF unit row.
 function updatePanelDimensions(bbox, unit) {
+  if (previewOnlyMode) return;   // hover-preview must not touch the sidebar
   var el = document.getElementById('panelDimensions');
   if (!el) return;
   if (!bbox) {
@@ -3385,6 +3386,7 @@ renderPatternList();
 
 // Show the auto-detected unit next to the dropdown, but only when mode is auto.
 function updateDetectedUnitBadge(unit) {
+  if (previewOnlyMode) return;   // hover-preview must not touch the sidebar
   var badge = document.getElementById('detectedUnitBadge');
   if (!badge) return;
   var isAuto = els.unitOverride.value === 'auto';
@@ -3397,6 +3399,7 @@ function updateDetectedUnitBadge(unit) {
 }
 
 function updateConstructionNote(n) {
+  if (previewOnlyMode) return;   // hover-preview must not touch the sidebar
   var el = document.getElementById('constructionNote');
   if (!el) return;
   if (n > 0) {
@@ -3568,59 +3571,15 @@ document.addEventListener('keydown', function(e) {
 setTimeout(function(){ lastSnapshotStr = JSON.stringify(snapshotState()); }, 100);
 
 // ============================================================
-// Hover-preview: hover a pattern row → temporarily apply its settings to the
-// preview only. Deliberately does NOT run onShapeChange or any UI toggle — the
-// sidebar's layout must stay perfectly stable during hover, otherwise scroll
-// shifts move the mouse off the row and create a jitter loop.
+// Hover-preview: hover a pattern row → the PREVIEW (right side) shows that
+// preset, while the sidebar stays frozen on the user's current values. We do
+// this by writing the preset values, rendering the preview, then restoring the
+// current values within the SAME synchronous turn (the browser never repaints
+// the intermediate sidebar state) — and suppressing every sidebar-mutating side
+// effect (messages/dimensions/badges/buttons) via previewOnlyMode. No show/hide,
+// no slider jitter, no scroll shift.
 // ============================================================
-var hoverPrevSnapshot = null;
-
-// Only the fields that regenerateNow actually reads. No DOM show/hide, no
-// filename updates, no disabled-state changes. Sidebar stays still; preview
-// changes.
-function applyPatternForPreview(s) {
-  els.nominalSize.value = s.nominalSize;
-  els.minSize.value = s.minSize;
-  els.webWidth.value = s.webWidth;
-  els.cellRotation.value = s.cellRotation;
-  els.slotWidth.value = s.slotWidth;
-  els.slotMinWidth.value = s.slotMinWidth;
-  els.slotLength.value = s.slotLength;
-  els.slotSpacing.value = s.slotSpacing;
-  els.slotAngle.value = s.slotAngle;
-  els.slotTaperDist.value = s.slotTaperDist;
-  els.slotTaperExp.value = s.slotTaperExp;
-  els.edgeMargin.value = s.edgeMargin;
-  els.edgeFeather.value = s.edgeFeather;
-  els.edgeExp.value = s.edgeExp;
-  els.exclBuffer.value = s.exclBuffer;
-  els.exclFeather.value = s.exclFeather;
-  els.exclExp.value = s.exclExp;
-  els.radialStart.value = s.radialStart;
-  els.radialEnd.value = s.radialEnd;
-  els.radialExp.value = s.radialExp;
-  els.slotFill.checked = !!s.slotFill;
-  els.syncExclusion.checked = !!s.syncExclusion;
-  els.radialEnable.checked = !!s.radialEnable;
-  var orient = document.querySelector('input[name="orientation"][value="' + s.orientation + '"]');
-  if (orient) orient.checked = true;
-  els.cellShape.value = s.cellShape;
-  // Restore the seed nonce so hover-peek shows the exact saved layout for
-  // Voronoi/Dots patterns. Cache invalidated so the sampler recomputes.
-  state.seedNonce = s.seedNonce || 0;
-  state.seedCache = {}; state.baselineSeedCache = {};
-  if (s.exclusionRoles) state.exclusionRoles = s.exclusionRoles.slice();
-  if (s.revealSettings) {
-    state.revealSettings = JSON.parse(JSON.stringify(s.revealSettings));
-    els.revealMaxSize.value = state.revealSettings.maxSize;
-    els.revealMinSize.value = state.revealSettings.minSize;
-    els.revealWall.value = state.revealSettings.wall;
-    document.getElementById('revealMaxSizeSlider').value = state.revealSettings.maxSize;
-    document.getElementById('revealMinSizeSlider').value = state.revealSettings.minSize;
-    document.getElementById('revealWallSlider').value = state.revealSettings.wall;
-  }
-  regenerateNow();
-}
+var previewOnlyMode = false;
 
 document.getElementById('patternsList').addEventListener('mouseover', function(e) {
   var row = e.target.closest('.pattern-item');
@@ -3628,10 +3587,34 @@ document.getElementById('patternsList').addEventListener('mouseover', function(e
   if (row.classList.contains('hovering')) return;
   var p = patternState.patterns.find(function(x){ return x.id === row.dataset.patternId; });
   if (!p) return;
-  hoverPrevSnapshot = getCurrentPatternSettings();
-  applyingHistory = true;
-  applyPatternForPreview(p.settings);
-  applyingHistory = false;
+
+  // Save the internal state fields the preview needs to swap (NOT sidebar DOM).
+  var savedState = {
+    seedNonce: state.seedNonce,
+    seedCache: state.seedCache,
+    baselineSeedCache: state.baselineSeedCache,
+    exclusionRoles: state.exclusionRoles,
+    revealSettings: state.revealSettings
+  };
+
+  paramOverride = p.settings;
+  previewOnlyMode = true;
+  state.seedNonce = p.settings.seedNonce || 0;
+  state.seedCache = {}; state.baselineSeedCache = {};
+  if (p.settings.exclusionRoles) state.exclusionRoles = p.settings.exclusionRoles.slice();
+  if (p.settings.revealSettings) state.revealSettings = JSON.parse(JSON.stringify(p.settings.revealSettings));
+
+  regenerateNow();   // renders preview from paramOverride; sidebar never touched
+
+  // Restore internal state; the preview SVG keeps showing the preset.
+  state.seedNonce = savedState.seedNonce;
+  state.seedCache = savedState.seedCache;
+  state.baselineSeedCache = savedState.baselineSeedCache;
+  state.exclusionRoles = savedState.exclusionRoles;
+  state.revealSettings = savedState.revealSettings;
+  paramOverride = null;
+  previewOnlyMode = false;
+
   row.classList.add('hovering');
 });
 document.getElementById('patternsList').addEventListener('mouseout', function(e) {
@@ -3641,12 +3624,9 @@ document.getElementById('patternsList').addEventListener('mouseout', function(e)
   var to = e.relatedTarget;
   if (to && row.contains(to)) return;
   row.classList.remove('hovering');
-  if (hoverPrevSnapshot) {
-    applyingHistory = true;
-    applyPatternForPreview(hoverPrevSnapshot);
-    applyingHistory = false;
-    hoverPrevSnapshot = null;
-  }
+  // State + inputs were never changed — just re-render the preview from the
+  // live sidebar values (this also restores the real messages/dimensions).
+  regenerateNow();
 });
 
 // ============================================================
@@ -3700,18 +3680,41 @@ function setCompact(on) {
 compactBtn.addEventListener('click', function() { setCompact(!document.body.classList.contains('compact')); });
 if (localStorage.getItem('hcg_compact') === '1') setCompact(true);
 
+// Parameter source. Normally regenerateNow reads pattern values from the DOM
+// inputs. During hover-preview, paramOverride is set to a saved settings object
+// so the preview renders from those values WITHOUT reading or writing the
+// sidebar at all. When null, everything reads the live inputs as before.
+var paramOverride = null;
+function pNum(key, def) {
+  if (paramOverride) { var v = parseFloat(paramOverride[key]); return isNaN(v) ? def : v; }
+  return numVal(els[key], def);
+}
+function pBool(key) { return paramOverride ? !!paramOverride[key] : els[key].checked; }
+function pVal(key)  { return paramOverride ? paramOverride[key] : els[key].value; }
+
 function getOrientation() {
+  if (paramOverride) return paramOverride.orientation;
   return document.querySelector('input[name="orientation"]:checked').value;
 }
 function getOutputMode() {
+  if (paramOverride) return paramOverride.outputMode || document.querySelector('input[name="outputMode"]:checked').value;
   return document.querySelector('input[name="outputMode"]:checked').value;
 }
 function numVal(el, fallback) {
   var v = parseFloat(el.value);
   return isNaN(v) ? fallback : v;
 }
+// Enable/disable the Output download buttons — suppressed during hover-preview
+// so the sidebar is never touched.
+function setOutputButtons(hasOutput) {
+  if (previewOnlyMode) return;
+  els.btnDownload.disabled = !hasOutput;
+  els.btnDownloadDxf.disabled = !hasOutput;
+  els.btnDebug.disabled = !state.panelCoords;
+}
 
 function showMessages(msgs) {
+  if (previewOnlyMode) return;   // hover-preview must not touch the sidebar
   els.messages.innerHTML = msgs.map(function(m) {
     return '<div class="msg ' + m.type + '">' + m.text + '</div>';
   }).join('');
@@ -3919,31 +3922,31 @@ function regenerateNow() {
   }
 
   // Read common parameters
-  var edgeM = numVal(els.edgeMargin, 3);
-  var edgeF = numVal(els.edgeFeather, 5);
-  var edgeE = numVal(els.edgeExp, 1);
-  var exclB = numVal(els.exclBuffer, 3);
-  var exclF = numVal(els.exclFeather, 5);
-  var exclE = numVal(els.exclExp, 1);
-  var radOn = els.radialEnable.checked;
-  var radS = numVal(els.radialStart, 0);
-  var radEnd = numVal(els.radialEnd, 100);
-  var radE = numVal(els.radialExp, 1);
+  var edgeM = pNum('edgeMargin', 3);
+  var edgeF = pNum('edgeFeather', 5);
+  var edgeE = pNum('edgeExp', 1);
+  var exclB = pNum('exclBuffer', 3);
+  var exclF = pNum('exclFeather', 5);
+  var exclE = pNum('exclExp', 1);
+  var radOn = pBool('radialEnable');
+  var radS = pNum('radialStart', 0);
+  var radEnd = pNum('radialEnd', 100);
+  var radE = pNum('radialExp', 1);
   var mode = getOutputMode();
   var bbox = bboxOf(state.panelCoords);
   updatePanelDimensions(bbox);
-  var shape = els.cellShape.value;
+  var shape = pVal('cellShape');
 
   if (shape === 'slot') {
     // ---- SLOT MODE ----
-    var slotW = numVal(els.slotWidth, 3);
-    var slotMinW = numVal(els.slotMinWidth, 1);
-    var slotLen = numVal(els.slotLength, 40);
-    var slotSpc = numVal(els.slotSpacing, 6);
-    var slotAng = numVal(els.slotAngle, 45);
-    var slotFill = els.slotFill.checked;
-    var taperDist = numVal(els.slotTaperDist, 30);
-    var taperExp = numVal(els.slotTaperExp, 1.5);
+    var slotW = pNum('slotWidth', 3);
+    var slotMinW = pNum('slotMinWidth', 1);
+    var slotLen = pNum('slotLength', 40);
+    var slotSpc = pNum('slotSpacing', 6);
+    var slotAng = pNum('slotAngle', 45);
+    var slotFill = pBool('slotFill');
+    var taperDist = pNum('slotTaperDist', 30);
+    var taperExp = pNum('slotTaperExp', 1.5);
 
     var rawSlots = generateSlotCenterlines(bbox, state.centroid, slotAng, slotSpc, slotLen, slotFill, state.panelCoords, state.panelGeoJSON, edgeM, slotW, taperDist, taperExp, slotMinW);
 
@@ -4022,15 +4025,13 @@ function regenerateNow() {
     els.statMaxSize.textContent = slots.length > 0 ? maxW.toFixed(2) + ' mm' : '—';
     els.statPanelArea.textContent = panelA.toFixed(1) + ' mm²';
 
-    els.btnDownload.disabled = slots.length === 0;
-    els.btnDownloadDxf.disabled = slots.length === 0;
-    els.btnDebug.disabled = !state.panelCoords;
+    setOutputButtons(slots.length > 0);
 
   } else if (shape === 'dots') {
     // ---- DOTS MODE (Poisson-disc scatter of circles) ----
-    var nomSize = numVal(els.nominalSize, 3.5);   // dot diameter at full width
-    var minSize = numVal(els.minSize, 1.5);
-    var webW = numVal(els.webWidth, 1.5);          // min gap between dot edges
+    var nomSize = pNum('nominalSize', 3.5);   // dot diameter at full width
+    var minSize = pNum('minSize', 1.5);
+    var webW = pNum('webWidth', 1.5);          // min gap between dot edges
 
     // Split exclusions by role. 'reveal' zones get their own denser dot pattern
     // (populated after the base loop) — but the BASE pattern treats them as
@@ -4163,15 +4164,13 @@ function regenerateNow() {
     els.statMaxSize.textContent = cells.length ? maxS.toFixed(2) + ' mm' : '—';
     els.statPanelArea.textContent = panelA.toFixed(1) + ' mm²';
 
-    els.btnDownload.disabled = cells.length === 0;
-    els.btnDownloadDxf.disabled = cells.length === 0;
-    els.btnDebug.disabled = !state.panelCoords;
+    setOutputButtons(cells.length > 0);
 
   } else if (shape === 'voronoi') {
     // ---- VORONOI MODE ----
-    var nomSize = numVal(els.nominalSize, 3.5);   // target cell diameter
-    var minSize = numVal(els.minSize, 1.5);
-    var webW = numVal(els.webWidth, 1.5);
+    var nomSize = pNum('nominalSize', 3.5);   // target cell diameter
+    var minSize = pNum('minSize', 1.5);
+    var webW = pNum('webWidth', 1.5);
 
     // Collect reveal-zone polygons — used to add extra dense seeds inside them
     // so those regions get finer Voronoi cells than the base pattern.
@@ -4337,16 +4336,14 @@ function regenerateNow() {
     els.statMaxSize.textContent = cells.length ? maxS.toFixed(2) + ' mm' : '—';
     els.statPanelArea.textContent = panelA.toFixed(1) + ' mm²';
 
-    els.btnDownload.disabled = cells.length === 0;
-    els.btnDownloadDxf.disabled = cells.length === 0;
-    els.btnDebug.disabled = !state.panelCoords;
+    setOutputButtons(cells.length > 0);
 
   } else {
     // ---- CELL MODE ----
-    var nomSize = numVal(els.nominalSize, 8);
-    var minSize = numVal(els.minSize, 1.5);
-    var webW = numVal(els.webWidth, 1.5);
-    var rotDeg = numVal(els.cellRotation, 0);
+    var nomSize = pNum('nominalSize', 8);
+    var minSize = pNum('minSize', 1.5);
+    var webW = pNum('webWidth', 1.5);
+    var rotDeg = pNum('cellRotation', 0);
     var orient = getOrientation();
 
     var centers = generateCellCenters(bbox, nomSize, webW, rotDeg, shape, orient);
@@ -4409,9 +4406,7 @@ function regenerateNow() {
       msgs.push({ type: 'info', text: stats.outsideExclusions + ' exclusion zone(s) outside panel boundary (ignored).' });
     }
 
-    els.btnDownload.disabled = cells.length === 0;
-    els.btnDownloadDxf.disabled = cells.length === 0;
-    els.btnDebug.disabled = !state.panelCoords;
+    setOutputButtons(cells.length > 0);
   }
 
   showMessages(msgs);
