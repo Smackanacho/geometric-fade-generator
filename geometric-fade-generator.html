@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Geometric Fade Navigator</title>
+<title>Geometric Fade Generator</title>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; display: flex; height: 100vh; overflow: hidden; color: #333; font-size: 13px; }
@@ -22,16 +22,23 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .section-reset:hover { color: #1976d2; background: #e3f2fd; }
 .section-reset svg { width: 12px; height: 12px; display: block; }
 .controls hr { border: none; border-top: 1px solid #e0e0e0; margin: 12px 0; }
-.controls label { display: block; font-size: 12px; margin: 6px 0 2px; color: #555; }
+/* --- Vertical rhythm ---
+   Field spacing lives on the TRAILING edge of each control (--field-gap), so a
+   label always hugs the control directly below it (--label-gap) and the space
+   between fields is consistent regardless of which element types are adjacent.
+   Avoids "vertical rhythm drift" from per-element top-margins + margin collapsing. */
+.controls { --field-gap: 10px; --label-gap: 2px; }
+.controls label { display: block; font-size: 12px; margin: 0 0 var(--label-gap); color: #555; }
 .controls input[type=number], .controls input[type=text], .controls select {
-  width: 100%; padding: 5px 8px; border: 1px solid #ccc; border-radius: 3px; font-size: 13px; background: #fff;
+  display: block; width: 100%; padding: 5px 8px; border: 1px solid #ccc; border-radius: 3px; font-size: 13px; background: #fff;
+  margin: 0 0 var(--field-gap);
 }
 .controls input[type=number]:disabled { background: #eee; color: #aaa; }
-.controls input[type=file] { width: 100%; font-size: 12px; margin: 2px 0; }
-.radio-group { display: flex; gap: 14px; margin: 4px 0; align-items: center; }
+.controls input[type=file] { width: 100%; font-size: 12px; margin: 0 0 var(--field-gap); }
+.radio-group { display: flex; gap: 14px; margin: 0 0 var(--field-gap); align-items: center; }
 .radio-group label { display: inline; margin: 0; cursor: pointer; }
 .radio-group input { margin-right: 3px; vertical-align: middle; }
-.check-group { display: flex; gap: 6px; align-items: center; margin: 4px 0; }
+.check-group { display: flex; gap: 6px; align-items: center; margin: 0 0 var(--field-gap); }
 .check-group label { display: inline; margin: 0; cursor: pointer; }
 .check-group input { margin-right: 3px; vertical-align: middle; }
 
@@ -44,7 +51,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 .buttons button:hover { background: #eee; }
 .buttons button:disabled { opacity: 0.4; cursor: default; }
 
-#messages { margin-top: 12px; }
+#messages:not(:empty) { margin-bottom: 12px; }
 .msg { padding: 6px 10px; border-radius: 3px; margin: 4px 0; font-size: 12px; line-height: 1.4; }
 .msg.error { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6cb; }
 .msg.warn { background: #fff8e1; color: #795548; border: 1px solid #ffe082; }
@@ -100,7 +107,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-
 body.compact .controls { width: 0; min-width: 0; padding: 0; overflow: hidden; border-right: none; }
 body.compact .compact-toggle { left: 0; }
 
-.shape-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 6px 0; }
+.shape-picker { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin: 0 0 var(--field-gap); }
 .shape-btn {
   height: 48px; border: 2px solid #ccc; border-radius: 6px;
   background: #fff; cursor: pointer; padding: 4px 8px; display: flex;
@@ -126,6 +133,17 @@ body.compact .compact-toggle { left: 0; }
   margin-top: 4px;
 }
 .pattern-save-btn:hover { background: #1565c0; }
+
+.reshuffle-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; padding: 7px; margin-bottom: 8px;
+  background: #fff; color: #333; border: 1px solid #bbb; border-radius: 4px;
+  cursor: pointer; font-size: 12px; font-weight: 500;
+  transition: background 0.15s, border-color 0.15s;
+}
+.reshuffle-btn:hover { background: #f3f3f3; border-color: #666; }
+.reshuffle-btn:active { background: #e8e8e8; }
+.reshuffle-btn svg { width: 13px; height: 13px; }
 .patterns-list { max-height: 220px; overflow-y: auto; margin-top: 8px; }
 .patterns-empty {
   padding: 10px 8px; text-align: center; color: #999;
@@ -166,9 +184,9 @@ body.compact .compact-toggle { left: 0; }
 .pattern-action.danger:hover { background: #ffebee; border-color: #ef9a9a; color: #b71c1c; }
 .pattern-action svg { width: 12px; height: 12px; display: block; pointer-events: none; }
 
-.slider-row { display: flex; align-items: center; gap: 8px; }
+.slider-row { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--field-gap); }
 .slider-row input[type="range"] { flex: 1; min-width: 0; }
-.slider-row input[type="number"] { width: 64px; flex-shrink: 0; }
+.slider-row input[type="number"] { width: 64px; flex-shrink: 0; margin-bottom: 0; }
 
 input[type="range"] {
   -webkit-appearance: none; appearance: none;
@@ -198,13 +216,13 @@ input[type="range"]:disabled::-webkit-slider-thumb { background: #bbb; cursor: d
 input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: default; }
 
 .panel-dimensions {
-  font-size: 11px; color: #666; padding: 4px 2px 0;
+  font-size: 11px; color: #666; padding: 4px 2px 0; margin-bottom: var(--field-gap);
   font-family: 'SF Mono', Menlo, Consolas, monospace;
 }
 .panel-dimensions.empty { color: #bbb; font-style: italic; font-family: inherit; }
 
-.unit-row { display: flex; align-items: center; gap: 8px; }
-.unit-row select { flex: 1; min-width: 0; }
+.unit-row { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--field-gap); }
+.unit-row select { flex: 1; min-width: 0; margin-bottom: 0; }
 .unit-badge {
   display: none; padding: 3px 8px; border-radius: 3px; font-size: 11px;
   font-weight: 500; background: #e3f2fd; color: #1565c0;
@@ -213,7 +231,7 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
 .unit-badge.visible { display: inline-block; }
 
 .current-file {
-  font-size: 11px; padding: 4px 2px 0;
+  font-size: 11px; padding: 4px 2px 0; margin-bottom: var(--field-gap);
   font-family: 'SF Mono', Menlo, Consolas, monospace;
   color: #444; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
@@ -264,6 +282,58 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
 }
 .fader-sub.dimmed { opacity: 0.55; }
 
+.reveal-header {
+  color: #2e7d32 !important;
+  border-top: 2px solid #2e7d32;
+  padding-top: 12px;
+  margin-top: 20px;
+  display: flex; align-items: center; gap: 8px;
+}
+.reveal-count {
+  font-family: 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 10px; padding: 2px 7px 3px; border-radius: 10px;
+  background: rgba(76, 175, 80, 0.18); color: #1b5e20;
+  letter-spacing: 0.02em; font-weight: 500;
+}
+.reveal-hint {
+  font-size: 11px; color: #666; padding: 4px 2px 8px; line-height: 1.4;
+}
+.preview.dots-clickable .exclusion-clickable { cursor: pointer; }
+.preview.dots-clickable .exclusion-clickable:hover { fill: rgba(76,175,80,0.35); }
+
+.reveal-add-btn {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  width: 100%; padding: 8px; margin-top: 4px;
+  background: #2e7d32; color: #fff; border: none; border-radius: 4px;
+  cursor: pointer; font-size: 12px; font-weight: 600;
+  transition: background 0.15s;
+}
+.reveal-add-btn:hover { background: #1b5e20; }
+.reveal-add-btn.armed { background: #b8860b; }
+.reveal-add-btn.armed:hover { background: #9a7009; }
+.reveal-add-btn:disabled { background: #ccc; cursor: default; }
+.reveal-add-btn svg { width: 13px; height: 13px; }
+
+.reveal-list { display: flex; flex-direction: column; gap: 3px; margin: 4px 0 10px; }
+.reveal-list-empty { font-size: 11px; color: #999; font-style: italic; padding: 4px 2px; }
+.reveal-list-item {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 8px; border: 1px solid #a5d6a7; border-radius: 3px;
+  background: rgba(76,175,80,0.08); font-size: 11px;
+}
+.reveal-list-item .rl-tag {
+  font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 10px;
+  color: #1b5e20; font-weight: 600;
+}
+.reveal-list-item .rl-name { flex: 1; color: #333; }
+.reveal-list-item .rl-remove {
+  width: 20px; height: 20px; display: flex; align-items: center; justify-content: center;
+  padding: 0; border: 1px solid #a5d6a7; border-radius: 3px;
+  background: transparent; color: #666; cursor: pointer;
+}
+.reveal-list-item .rl-remove:hover { background: #ffebee; border-color: #ef9a9a; color: #b71c1c; }
+.reveal-list-item .rl-remove svg { width: 10px; height: 10px; display: block; }
+
 .info-tip {
   display: inline-block; width: 14px; height: 14px; border-radius: 50%;
   background: #d5d5d5; color: #555; font-size: 10px; font-weight: 700;
@@ -281,7 +351,7 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
 }
 
 .sync-row {
-  display: flex; align-items: center; gap: 6px; margin: 2px 0 6px;
+  display: flex; align-items: center; gap: 6px; margin: 0 0 var(--field-gap);
 }
 .sync-toggle {
   position: relative; width: 36px; height: 20px; cursor: pointer;
@@ -332,7 +402,9 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
 <div id="globalTooltip"></div>
 
 <div class="controls">
-  <h2>Geometric Fade Navigator</h2>
+  <h2>Geometric Fade Generator</h2>
+
+  <div id="messages"></div>
 
   <h3>File Input</h3>
   <label>DXF file <span class="info-tip" data-tip="The panel outline DXF exported from your CAD tool. The outer profile becomes the panel; any closed inner shapes become exclusion zones (cutouts).">i</span></label>
@@ -354,9 +426,19 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
     <span class="info-tip" data-tip="Skip DXF entities that look like construction geometry — entities on the Defpoints layer, or with linetypes like Center, Phantom, Hidden, Dashed, Dashdot, Divide. Fusion 360 sometimes exports construction sketch lines and these would be treated as extra exclusion zones otherwise. Turn off if it's ignoring something you actually want.">i</span>
   </div>
   <div class="sync-row" style="margin-top:4px;">
+    <label class="sync-toggle"><input type="checkbox" id="ignoreDuplicateOutline" checked><span class="slider"></span></label>
+    <span class="sync-label">Ignore duplicate outer boundary</span>
+    <span class="info-tip" data-tip="Fusion 360 sometimes bakes its sketch-profile / silhouette outline into the DXF as a second closed curve that hugs the panel — a near-uniform outward offset of the real edge. Left in, it becomes a false outer boundary and the real panel edge gets treated as a cutout. This drops that duplicate only when it's a small, uniform offset fully enclosing the real outline; you'll get a message when it triggers. Turn off if your design genuinely has a thin outer frame ring.">i</span>
+  </div>
+  <div class="sync-row" style="margin-top:4px;">
     <label class="sync-toggle"><input type="checkbox" id="showConstruction"><span class="slider"></span></label>
     <span class="sync-label">Show ignored lines in preview</span>
     <span class="info-tip" data-tip="Overlay the entities that were skipped by the ignore filter as dashed grey lines, in their actual positions. Helpful for verifying the filter is doing what you want.">i</span>
+  </div>
+  <div class="sync-row" style="margin-top:4px;">
+    <label class="sync-toggle"><input type="checkbox" id="showBordersTop" checked><span class="slider"></span></label>
+    <span class="sync-label">Show zone borders</span>
+    <span class="info-tip" data-tip="Show the red exclusion and green sub-pattern outlines in the preview. Turn off for a clean look at the perforation pattern alone. These borders are editing aids only — they never appear in exported DXF/SVG.">i</span>
   </div>
   <div id="constructionNote" class="construction-note" style="display:none;"></div>
   <hr>
@@ -387,16 +469,44 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
       <svg viewBox="0 0 30 30"><rect x="12" y="3" width="6" height="24" rx="3" fill="none" stroke="#444" stroke-width="2" transform="rotate(-45 15 15)"/></svg>
       <span>Slot</span>
     </button>
+    <button type="button" class="shape-btn" data-shape="voronoi">
+      <svg viewBox="0 0 30 30" fill="none" stroke="#444" stroke-width="1.5" stroke-linejoin="round">
+        <polygon points="4,3 15,4 12,14 3,12"/>
+        <polygon points="15,4 26,7 24,17 12,14"/>
+        <polygon points="3,12 12,14 10,25 3,23"/>
+        <polygon points="12,14 24,17 22,26 10,25"/>
+        <polygon points="26,7 27,17 24,17"/>
+      </svg>
+      <span>Voronoi</span>
+    </button>
+    <button type="button" class="shape-btn" data-shape="dots">
+      <svg viewBox="0 0 30 30" fill="#444">
+        <circle cx="6" cy="7" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="23" cy="8" r="2"/>
+        <circle cx="8" cy="15" r="2"/><circle cx="17" cy="13" r="2"/><circle cx="25" cy="16" r="2"/>
+        <circle cx="5" cy="23" r="2"/><circle cx="14" cy="22" r="2"/><circle cx="22" cy="24" r="2"/>
+      </svg>
+      <span>Dots</span>
+    </button>
   </div>
   <input type="hidden" id="cellShape" value="hexagon">
   <hr>
 
-  <h3 data-reset="cellGeometry">Cell Geometry</h3>
+  <h3 data-reset="cellGeometry" id="cellGeometryHeader">Cell Geometry</h3>
   <div id="cellSizeControls">
+  <button type="button" id="reshufflePattern" class="reshuffle-btn" style="display:none;">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="16 3 21 3 21 8"/>
+      <line x1="4" y1="20" x2="21" y2="3"/>
+      <polyline points="21 16 21 21 16 21"/>
+      <line x1="15" y1="15" x2="21" y2="21"/>
+      <line x1="4" y1="4" x2="9" y2="9"/>
+    </svg>
+    New pattern
+  </button>
+  <label id="minSizeLabel">Minimum cell size (mm) <span class="info-tip" data-tip="Smallest cell allowed in the output. Cells shrunk below this by edge/exclusion/radial fades are dropped from the pattern.">i</span></label>
+  <input type="number" id="minSize" value="1.5" step="0.1" min="0.1">
   <label id="nominalSizeLabel">Cell size (mm) <span class="info-tip" data-tip="Target size of each cell in the interior of the panel, before any fades are applied.">i</span></label>
   <input type="number" id="nominalSize" value="3.5" step="0.1" min="0.1">
-  <label>Minimum cell size (mm) <span class="info-tip" data-tip="Smallest cell allowed in the output. Cells shrunk below this by edge/exclusion/radial fades are dropped from the pattern.">i</span></label>
-  <input type="number" id="minSize" value="1.5" step="0.1" min="0.1">
   <label>Wall thickness (mm) <span class="info-tip" data-tip="Thickness of the wall between adjacent cells. Larger = stronger panel but less open area.">i</span></label>
   <input type="number" id="webWidth" value="1.5" step="0.1" min="0.1">
   <div id="orientationGroup">
@@ -406,7 +516,7 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
       <label><input type="radio" name="orientation" value="pointy"><span>Pointy-top</span></label>
     </div>
   </div>
-  <label>Cell rotation (deg) <span class="info-tip" data-tip="Rotates the entire tiling grid inside the panel.">i</span></label>
+  <label id="cellRotationLabel">Cell rotation (deg) <span class="info-tip" data-tip="Rotates the entire tiling grid inside the panel.">i</span></label>
   <input type="number" id="cellRotation" value="0" step="1">
   </div>
 
@@ -432,24 +542,8 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
   </div>
   <hr>
 
-  <h3 data-reset="edge">Panel Edge Treatment</h3>
-  <label>Edge margin (mm) <span class="info-tip" data-tip="Hard minimum clearance every cell or slot must keep from the panel outline. Anything closer is clipped away.">i</span></label>
-  <input type="number" id="edgeMargin" value="4" step="0.5" min="0">
-  <hr>
-
-  <h3 data-reset="exclusion">Panel Feature Treatment</h3>
-  <div class="sync-row">
-    <label class="sync-toggle"><input type="checkbox" id="syncExclusion"><span class="slider"></span></label>
-    <span class="sync-label" id="syncLabel">Sync with panel edge</span>
-    <span class="info-tip" data-tip="When on, the three exclusion controls below mirror the panel-edge values above. Turn off to set them independently.">i</span>
-  </div>
-  <label id="exclBufferLabel">Exclusion buffer (mm) <span class="info-tip" data-tip="Hard minimum clearance around each exclusion zone. Anything closer is clipped away.">i</span></label>
-  <input type="number" id="exclBuffer" value="3" step="0.5" min="0">
-  <hr>
-
   <h3 data-reset="fade" class="fader-header">
     <span>Fader</span>
-    <span id="faderCount" class="fader-count none">0 active</span>
     <span class="info-tip" data-tip="The headline feature. Every fade layer here reshapes the pattern smoothly around a specific boundary — the panel edge, an exclusion zone, the panel center, or (in slot mode) each slot's width. Combine layers to sculpt the result.">i</span>
   </h3>
 
@@ -499,6 +593,58 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
   </div>
   <hr>
 
+  <div id="revealPanel" style="display:none;">
+    <h3 class="reveal-header">
+      <span>Sub-Pattern Zones</span>
+      <span id="revealCount" class="reveal-count">0</span>
+      <span class="info-tip" data-tip="A sub-pattern zone is a panel feature that flips from 'exclude' (dots avoid it) to its own denser pattern inside. Only meaningful in Dots or Voronoi mode.">i</span>
+    </h3>
+    <button type="button" id="addRevealBtn" class="reveal-add-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Add sub-pattern zone</span>
+    </button>
+    <div class="reveal-hint">Click any red panel feature in the preview to toggle it.</div>
+    <div class="sync-row">
+      <label class="sync-toggle"><input type="checkbox" id="showBordersReveal" checked><span class="slider"></span></label>
+      <span class="sync-label">Show zone borders</span>
+      <span class="info-tip" data-tip="Show the red exclusion and green sub-pattern outlines in the preview. Turn off for a clean look at the pattern. Editing aid only — never exported.">i</span>
+    </div>
+    <div id="revealList" class="reveal-list"></div>
+    <div id="revealSettings" style="display:none;">
+      <label>Cell size (mm) <span class="info-tip" data-tip="Dot / cell diameter inside sub-pattern zones, at full size before any fade.">i</span></label>
+      <div class="slider-row">
+        <input type="range" id="revealMaxSizeSlider" min="0.3" max="6" step="0.1" value="1.2">
+        <input type="number" id="revealMaxSize" value="1.2" step="0.1" min="0.3">
+      </div>
+      <label>Minimum cell size (mm) <span class="info-tip" data-tip="Dots / cells that would shrink below this via fade are dropped from the reveal pattern.">i</span></label>
+      <div class="slider-row">
+        <input type="range" id="revealMinSizeSlider" min="0.1" max="5" step="0.1" value="0.5">
+        <input type="number" id="revealMinSize" value="0.5" step="0.1" min="0.1">
+      </div>
+      <label>Wall thickness (mm) <span class="info-tip" data-tip="Gap between dot / cell edges inside sub-pattern zones. Larger = sparser pattern.">i</span></label>
+      <div class="slider-row">
+        <input type="range" id="revealWallSlider" min="0.1" max="4" step="0.1" value="0.5">
+        <input type="number" id="revealWall" value="0.5" step="0.1" min="0.1">
+      </div>
+    </div>
+    <hr>
+  </div>
+
+  <h3 data-reset="edge">Edge Buffer</h3>
+  <label>Edge buffer (mm) <span class="info-tip" data-tip="Hard minimum clearance every cell or slot must keep from the panel outline. Anything closer is clipped away.">i</span></label>
+  <input type="number" id="edgeMargin" value="4" step="0.5" min="0">
+  <hr>
+
+  <h3 data-reset="exclusion">Feature Buffer</h3>
+  <div class="sync-row">
+    <label class="sync-toggle"><input type="checkbox" id="syncExclusion"><span class="slider"></span></label>
+    <span class="sync-label" id="syncLabel">Sync with Edge buffer</span>
+    <span class="info-tip" data-tip="When on, the Feature Buffer values below mirror the Edge Buffer values above. Turn off to set them independently.">i</span>
+  </div>
+  <label id="exclBufferLabel">Feature buffer (mm) <span class="info-tip" data-tip="Hard minimum clearance around each panel feature. Anything closer is clipped away.">i</span></label>
+  <input type="number" id="exclBuffer" value="3" step="0.5" min="0">
+  <hr>
+
   <h3>Patterns <span class="info-tip" data-tip="Saved snapshots of your settings (pattern only — not the DXF). Load, duplicate, rename, or delete. Presets persist across page refreshes.">i</span></h3>
   <button type="button" id="savePatternBtn" class="pattern-save-btn">+ Save current pattern</button>
   <div id="patternsList" class="patterns-list"></div>
@@ -508,9 +654,9 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
   <label>Output mode <span class="info-tip" data-tip="Holes only = each perforation as its own closed path. Inverse = a single path with evenodd fill (panel minus holes), useful for some CAD workflows.">i</span></label>
   <div class="radio-group">
     <label><input type="radio" name="outputMode" value="holes" checked> Holes only</label>
-    <label><input type="radio" name="outputMode" value="inverse"> Inverse (evenodd)</label>
+    <label><input type="radio" name="outputMode" value="inverse"> Inverse</label>
   </div>
-  <label>Base filename <span class="info-tip" data-tip="Filename stem used when downloading DXF or SVG output.">i</span></label>
+  <label>Filename <span class="info-tip" data-tip="Filename stem used when downloading DXF or SVG output.">i</span></label>
   <input type="text" id="svgFilename" value="HONEYCOMBED-honeycomb">
   <hr>
 
@@ -519,8 +665,6 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
     <button id="btnDownload" disabled>Download SVG</button>
     <button id="btnDebug" disabled>Download Debug Overlay</button>
   </div>
-
-  <div id="messages"></div>
 </div>
 
 <div class="main">
@@ -540,10 +684,10 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
     <svg id="previewSvg" style="display:none;" xmlns="http://www.w3.org/2000/svg"></svg>
   </div>
   <div class="stats-bar" id="statsBar">
-    <span class="stats-item">Total cells: <b id="statCount">—</b></span>
+    <span class="stats-item"><span id="statCountLabel">Total cells</span>: <b id="statCount">—</b></span>
     <span class="stats-item">Open area: <b id="statOpenArea">—</b></span>
-    <span class="stats-item">Smallest cell: <b id="statMinSize">—</b></span>
-    <span class="stats-item">Largest cell: <b id="statMaxSize">—</b></span>
+    <span class="stats-item"><span id="statMinLabel">Smallest cell</span>: <b id="statMinSize">—</b></span>
+    <span class="stats-item"><span id="statMaxLabel">Largest cell</span>: <b id="statMaxSize">—</b></span>
     <span class="stats-item">Panel area: <b id="statPanelArea">—</b></span>
   </div>
 </div>
@@ -566,7 +710,13 @@ var state = {
   lastCells: [],          // [{cx, cy, size, vertices}, ...]
   lastSvg: '',            // last generated output SVG string
   warnings: [],
-  unitWarning: false
+  unitWarning: false,
+  seedNonce: 0,           // bump to force a new random scatter layout
+  seedCache: {},          // per-salt: { salt: { key, seeds } }
+  baselineSeedCache: {},  // per-salt: { salt: { key, seeds } }
+  exclusionRoles: [],     // per exclusion shape: 'exclude' (default) or 'reveal'
+  revealSettings: { maxSize: 1.2, minSize: 0.5, wall: 0.5 },
+  showZoneBorders: true   // show the red/green exclusion & reveal outlines in the preview
 };
 
 // ============================================================
@@ -640,8 +790,51 @@ function coordsToTurf(coords) {
   return turf.polygon([ring]);
 }
 
+// Clip a cell polygon to the panel outline. Used for Voronoi edge cells so they
+// hug the boundary instead of being discarded when they poke outside (which left
+// a false edge margin). Returns a coord array (no closing dup) or null if empty.
+// Only call for cells that actually cross the edge — turf.intersect is slow.
+function clipCellToPanel(coords, panelTurf) {
+  try {
+    var inter = turf.intersect(coordsToTurf(coords), panelTurf);
+    if (!inter || !inter.geometry) return null;
+    var g = inter.geometry, ring = null;
+    if (g.type === 'Polygon') {
+      ring = g.coordinates[0];
+    } else if (g.type === 'MultiPolygon') {
+      var bestA = -1;
+      for (var i = 0; i < g.coordinates.length; i++) {
+        var r = g.coordinates[i][0], a = polygonArea(r);
+        if (a > bestA) { bestA = a; ring = r; }
+      }
+    }
+    if (!ring || ring.length < 4) return null;
+    var out = [];
+    for (var k = 0; k < ring.length; k++) out.push([ring[k][0], ring[k][1]]);
+    if (out.length > 1 && out[0][0] === out[out.length - 1][0] && out[0][1] === out[out.length - 1][1]) out.pop();
+    return out.length >= 3 ? out : null;
+  } catch (e) { return null; }
+}
+
 function pointInPoly(px, py, turfPoly) {
   return turf.booleanPointInPolygon(turf.point([px, py]), turfPoly);
+}
+
+// Fast native ray-casting on a plain coord array. Use this for batched checks
+// (e.g. one vertex-in-polygon call per Voronoi cell vertex) where turf's
+// per-call feature allocation cost dominates.
+function pointInPolyFast(px, py, coords) {
+  var inside = false;
+  var n = coords.length;
+  for (var i = 0, j = n - 1; i < n; j = i++) {
+    var xi = coords[i][0], yi = coords[i][1];
+    var xj = coords[j][0], yj = coords[j][1];
+    if (((yi > py) !== (yj > py)) &&
+        (px < (xj - xi) * (py - yi) / (yj - yi) + xi)) {
+      inside = !inside;
+    }
+  }
+  return inside;
 }
 
 // ============================================================
@@ -809,6 +1002,56 @@ function closedEntityToCoords(entity, scale, globalFlip) {
     return pts.length >= 3 ? pts : null;
   }
 
+  // Splines — Fusion 360 emits these for text outlines and curved sketch geometry.
+  // Prefer fit points (they lie on the actual curve); fall back to control points.
+  if (entity.type === 'SPLINE') {
+    var spts = entity.fitPoints && entity.fitPoints.length >= 3
+      ? entity.fitPoints
+      : (entity.controlPoints && entity.controlPoints.length >= 3 ? entity.controlPoints : null);
+    if (!spts) return null;
+    var sc = [];
+    for (var si = 0; si < spts.length; si++) {
+      var sx = spts[si].x * scale, sy = spts[si].y * scale;
+      if (flip) sx = -sx;
+      sc.push([sx, sy]);
+    }
+    var sClosed = entity.closed === true;
+    if (!sClosed) {
+      var sf = sc[0], sl = sc[sc.length - 1];
+      var sd2 = (sf[0] - sl[0]) * (sf[0] - sl[0]) + (sf[1] - sl[1]) * (sf[1] - sl[1]);
+      sClosed = sd2 < 0.01;
+    }
+    if (!sClosed) return null;
+    // Drop duplicate closing point if present
+    var sfp = sc[0], slp = sc[sc.length - 1];
+    if (Math.abs(sfp[0] - slp[0]) < 1e-6 && Math.abs(sfp[1] - slp[1]) < 1e-6) sc.pop();
+    return sc.length >= 3 ? sc : null;
+  }
+
+  // Ellipse — treat as a closed shape (approximated with 64 segments).
+  if (entity.type === 'ELLIPSE') {
+    if (!entity.center) return null;
+    var ecx = entity.center.x * scale, ecy = entity.center.y * scale;
+    if (flip) ecx = -ecx;
+    var majX = (entity.majorAxisEndPoint ? entity.majorAxisEndPoint.x : 0) * scale;
+    var majY = (entity.majorAxisEndPoint ? entity.majorAxisEndPoint.y : 0) * scale;
+    if (flip) majX = -majX;
+    var majLen = Math.sqrt(majX * majX + majY * majY);
+    if (majLen < 1e-8) return null;
+    var minorRatio = entity.axisRatio || 1;
+    var minorLen = majLen * minorRatio;
+    var rot = Math.atan2(majY, majX);
+    var cosR = Math.cos(rot), sinR = Math.sin(rot);
+    var epts = [];
+    var esegs = 64;
+    for (var ei = 0; ei < esegs; ei++) {
+      var t = (2 * Math.PI * ei) / esegs;
+      var ex = majLen * Math.cos(t), ey = minorLen * Math.sin(t);
+      epts.push([ecx + ex * cosR - ey * sinR, ecy + ex * sinR + ey * cosR]);
+    }
+    return epts;
+  }
+
   return null;
 }
 
@@ -907,6 +1150,23 @@ function entityToSegment(entity, scale, globalFlip) {
       start: pts[0],
       end: pts[pts.length - 1]
     };
+  }
+
+  // Open SPLINE — chainable with other segments (fit points along the curve).
+  if (entity.type === 'SPLINE') {
+    if (entity.closed === true) return null; // closed handled elsewhere
+    var sptsOpen = entity.fitPoints && entity.fitPoints.length >= 2
+      ? entity.fitPoints
+      : (entity.controlPoints && entity.controlPoints.length >= 2 ? entity.controlPoints : null);
+    if (!sptsOpen) return null;
+    var so = [];
+    for (var soi = 0; soi < sptsOpen.length; soi++) {
+      var sox = sptsOpen[soi].x * scale, soy = sptsOpen[soi].y * scale;
+      if (flip) sox = -sox;
+      so.push([sox, soy]);
+    }
+    if (so.length < 2) return null;
+    return { points: so, start: so[0], end: so[so.length - 1] };
   }
 
   return null;
@@ -1008,7 +1268,7 @@ function isConstructionEntity(ent) {
 
 // --- Master extraction: parse DXF, apply OCS, chain entities, classify shapes ---
 
-function extractShapes(dxfText, unitOverride, ignoreConstruction) {
+function extractShapes(dxfText, unitOverride, ignoreConstruction, ignoreDuplicateOutline) {
   var parser = new DxfParser();
   var dxf = parser.parseSync(dxfText);
   var unitInfo = getUnitScale(dxf, unitOverride);
@@ -1080,6 +1340,51 @@ function extractShapes(dxfText, unitOverride, ignoreConstruction) {
   for (var i = 0; i < shapes.length; i++) {
     var a = polygonArea(shapes[i]);
     if (a > maxArea) { maxArea = a; panelIdx = i; }
+  }
+
+  // Duplicate-outer-boundary guard.
+  // Fusion 360 sometimes exports its sketch-profile / silhouette outline as an
+  // extra closed curve that is a near-uniform outward OFFSET of the real panel
+  // edge. It has no distinguishing layer/linetype (everything lands on layer 0,
+  // CONTINUOUS), so we can only spot it geometrically. Signature: the current
+  // "panel" (largest) fully encloses the next-largest shape with small, positive,
+  // near-equal per-side gaps and only a slightly larger area. When that holds we
+  // drop the wrapper and promote the real outline. Deliberately conservative so a
+  // genuine large window or a wide frame ring is never mistaken for the artifact.
+  if (ignoreDuplicateOutline && shapes.length >= 2) {
+    var secondIdx = -1, secondArea = -1;
+    for (var si = 0; si < shapes.length; si++) {
+      if (si === panelIdx) continue;
+      var sa = polygonArea(shapes[si]);
+      if (sa > secondArea) { secondArea = sa; secondIdx = si; }
+    }
+    if (secondIdx >= 0 && secondArea > 0) {
+      var pBB = bboxOf(shapes[panelIdx]);
+      var sBB = bboxOf(shapes[secondIdx]);
+      var gaps = [sBB.minX - pBB.minX, pBB.maxX - sBB.maxX, sBB.minY - pBB.minY, pBB.maxY - sBB.maxY];
+      var minG = Math.min(gaps[0], gaps[1], gaps[2], gaps[3]);
+      var maxG = Math.max(gaps[0], gaps[1], gaps[2], gaps[3]);
+      var meanG = (gaps[0] + gaps[1] + gaps[2] + gaps[3]) / 4;
+      var minDim = Math.min(pBB.maxX - pBB.minX, pBB.maxY - pBB.minY);
+      // Every vertex of the inner shape must fall inside the outer one.
+      var inner = shapes[secondIdx], encloses = true;
+      for (var vi = 0; vi < inner.length; vi++) {
+        if (!pointInPolyFast(inner[vi][0], inner[vi][1], shapes[panelIdx])) { encloses = false; break; }
+      }
+      var uniformOffset = (maxG - minG) < 1.0;                  // parallel-offset signature
+      var smallGap = minG > 0.05 && maxG < Math.max(4, minDim * 0.03);
+      var similarArea = (maxArea / secondArea) < 1.15;
+      if (encloses && uniformOffset && smallGap && similarArea) {
+        warnings.push('Ignored a duplicate outer boundary ~' + meanG.toFixed(2) + ' mm outside the panel edge (a uniform offset on all sides — likely a Fusion sketch-profile/silhouette line, not a real feature). Uncheck "Ignore duplicate outer boundary" to keep it.');
+        shapes.splice(panelIdx, 1);
+        // Re-pick the panel as the largest of the remaining shapes.
+        maxArea = -1; panelIdx = 0;
+        for (var ri = 0; ri < shapes.length; ri++) {
+          var ra = polygonArea(shapes[ri]);
+          if (ra > maxArea) { maxArea = ra; panelIdx = ri; }
+        }
+      }
+    }
   }
 
   var panel = shapes[panelIdx];
@@ -1357,6 +1662,212 @@ function cellArea(size, shape) {
 // Width tapers as distance from panel centroid increases.
 // "Fill" mode extends each slot to fill the boundary.
 // ============================================================
+
+// ============================================================
+// Voronoi generation — Poisson-disc seed sampling then Voronoi cells.
+// Each cell's centroid feeds the fade scales; the cell polygon is shrunk
+// toward its centroid by the resulting scale.
+// ============================================================
+
+// Bridson's Poisson-disc sampling: even, non-clustering scatter of points in
+// a rectangle at minimum distance `minDist`. Returns array of [x, y].
+// Mulberry32 — small, fast, deterministic PRNG. Given the same seed integer
+// it produces the same sequence. Used so Poisson-disc scatter is stable across
+// regens when the inputs haven't changed — fade sliders shouldn't reshuffle
+// the pattern.
+function makeRng(seed) {
+  var s = seed >>> 0;
+  return function() {
+    s = (s + 0x6D2B79F5) >>> 0;
+    var t = s;
+    t = Math.imul(t ^ (t >>> 15), 1 | t);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashString(str) {
+  var h = 2166136261 >>> 0;
+  for (var i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+// Scale-from-center approach: sample once at a fine BASELINE density, then for
+// any user cellSize N we scale each baseline point radially outward from the
+// panel center by k = N / BASELINE_MIN_DIST. Because it's a pure scaling of
+// positions (not a fresh Poisson-disc sample), the layout NEVER reshuffles.
+// Adjacent baseline points that were 1.5mm apart become N mm apart after
+// scaling, which is exactly the target cell spacing. Points that scale past
+// the panel bounds fall off the visible pattern — same natural behavior as
+// "bigger cells = fewer cells fit". "New pattern" bumps state.seedNonce and
+// regenerates the baseline.
+var BASELINE_MIN_DIST = 1.5;
+
+function getCachedPoissonSeeds(minX, minY, maxX, maxY, minDist, salt) {
+  var saltKey = salt || 'default';
+  if (!state.baselineSeedCache) state.baselineSeedCache = {};
+  if (!state.seedCache) state.seedCache = {};
+
+  var baselineKey = ['baseline', state.seedNonce || 0, minX.toFixed(3), minY.toFixed(3), maxX.toFixed(3), maxY.toFixed(3), saltKey].join('|');
+  var baselineSlot = state.baselineSeedCache[saltKey];
+  var baseline;
+  if (baselineSlot && baselineSlot.key === baselineKey) {
+    baseline = baselineSlot.seeds;
+  } else {
+    var rng = makeRng(hashString(baselineKey));
+    baseline = poissonDiscSample(minX, minY, maxX, maxY, BASELINE_MIN_DIST, rng);
+    state.baselineSeedCache[saltKey] = { key: baselineKey, seeds: baseline };
+  }
+  if (minDist <= BASELINE_MIN_DIST) return baseline;
+
+  var scaleKey = ['scale', baselineKey, minDist.toFixed(3)].join('|');
+  var subSlot = state.seedCache[saltKey];
+  if (subSlot && subSlot.key === scaleKey) return subSlot.seeds;
+
+  var cx = (minX + maxX) / 2;
+  var cy = (minY + maxY) / 2;
+  var scale = minDist / BASELINE_MIN_DIST;
+  var out = [];
+  for (var i = 0; i < baseline.length; i++) {
+    var px = cx + (baseline[i][0] - cx) * scale;
+    var py = cy + (baseline[i][1] - cy) * scale;
+    if (px >= minX && px <= maxX && py >= minY && py <= maxY) {
+      out.push([px, py]);
+    }
+  }
+  state.seedCache[saltKey] = { key: scaleKey, seeds: out };
+  return out;
+}
+
+function poissonDiscSample(minX, minY, maxX, maxY, minDist, rng) {
+  rng = rng || Math.random;
+  var k = 30;                       // candidates per active point
+  var cellSize = minDist / Math.SQRT2;
+  var gridW = Math.ceil((maxX - minX) / cellSize);
+  var gridH = Math.ceil((maxY - minY) / cellSize);
+  var grid = new Array(gridW * gridH);
+  var points = [];
+  var active = [];
+
+  function toGrid(x, y) {
+    return [Math.floor((x - minX) / cellSize), Math.floor((y - minY) / cellSize)];
+  }
+  function tooClose(x, y) {
+    var g = toGrid(x, y);
+    var i0 = Math.max(0, g[0] - 2), i1 = Math.min(gridW - 1, g[0] + 2);
+    var j0 = Math.max(0, g[1] - 2), j1 = Math.min(gridH - 1, g[1] + 2);
+    for (var j = j0; j <= j1; j++) {
+      for (var i = i0; i <= i1; i++) {
+        var p = grid[j * gridW + i];
+        if (p) {
+          var dx = p[0] - x, dy = p[1] - y;
+          if (dx * dx + dy * dy < minDist * minDist) return true;
+        }
+      }
+    }
+    return false;
+  }
+  function addPoint(x, y) {
+    points.push([x, y]);
+    active.push([x, y]);
+    var g = toGrid(x, y);
+    grid[g[1] * gridW + g[0]] = [x, y];
+  }
+
+  addPoint(minX + (maxX - minX) / 2, minY + (maxY - minY) / 2);
+  while (active.length > 0) {
+    var idx = Math.floor(rng() * active.length);
+    var base = active[idx];
+    var found = false;
+    for (var t = 0; t < k; t++) {
+      var a = rng() * 2 * Math.PI;
+      var r = minDist * (1 + rng()); // shell between minDist and 2*minDist
+      var nx = base[0] + Math.cos(a) * r;
+      var ny = base[1] + Math.sin(a) * r;
+      if (nx < minX || nx > maxX || ny < minY || ny > maxY) continue;
+      if (!tooClose(nx, ny)) { addPoint(nx, ny); found = true; break; }
+    }
+    if (!found) active.splice(idx, 1);
+  }
+  return points;
+}
+
+// Turf.voronoi returns each cell as a GeoJSON polygon. Extract its ring as
+// a plain coord array [[x,y], ...].
+function voronoiCellCoords(feature) {
+  if (!feature || !feature.geometry) return null;
+  var coords = feature.geometry.coordinates;
+  if (!coords || !coords[0]) return null;
+  var ring = coords[0];
+  if (ring.length < 4) return null;
+  // Drop the closing duplicate point
+  var out = [];
+  for (var i = 0; i < ring.length - 1; i++) out.push([ring[i][0], ring[i][1]]);
+  return out.length >= 3 ? out : null;
+}
+
+// Compute the centroid of a polygon (shoelace-weighted). Returns [x, y].
+function polygonCentroidXY(coords) {
+  var n = coords.length;
+  var A = 0, cx = 0, cy = 0;
+  for (var i = 0; i < n; i++) {
+    var p0 = coords[i], p1 = coords[(i + 1) % n];
+    var cross = p0[0] * p1[1] - p1[0] * p0[1];
+    A += cross;
+    cx += (p0[0] + p1[0]) * cross;
+    cy += (p0[1] + p1[1]) * cross;
+  }
+  A *= 0.5;
+  if (Math.abs(A) < 1e-10) {
+    // Degenerate: fall back to vertex average.
+    var sx = 0, sy = 0;
+    for (var j = 0; j < n; j++) { sx += coords[j][0]; sy += coords[j][1]; }
+    return [sx / n, sy / n];
+  }
+  return [cx / (6 * A), cy / (6 * A)];
+}
+
+// Shrink a polygon toward its centroid by `scale` (0..1). Simple and stable;
+// not a true polygon inset but visually correct for convex Voronoi cells.
+function scalePolygonToCentroid(coords, centroid, scale) {
+  return coords.map(function(p) {
+    return [
+      centroid[0] + (p[0] - centroid[0]) * scale,
+      centroid[1] + (p[1] - centroid[1]) * scale
+    ];
+  });
+}
+
+// Approximate "cell diameter" — max distance from centroid to any vertex.
+// Min perpendicular distance from centroid to any edge of the polygon. For
+// convex polygons this is the inscribed-circle radius. Doubling it gives a
+// "narrowest through-width" that catches thin slivers a max-radius wouldn't.
+function polygonInscribedRadius(coords, centroid) {
+  var minD = Infinity;
+  var n = coords.length;
+  for (var i = 0; i < n; i++) {
+    var a = coords[i], b = coords[(i + 1) % n];
+    var abx = b[0] - a[0], aby = b[1] - a[1];
+    var lenAb = Math.sqrt(abx * abx + aby * aby);
+    if (lenAb < 1e-10) continue;
+    // Perpendicular distance from centroid to line through a-b
+    var d = Math.abs(abx * (a[1] - centroid[1]) - (a[0] - centroid[0]) * aby) / lenAb;
+    if (d < minD) minD = d;
+  }
+  return minD === Infinity ? 0 : minD;
+}
+
+function polygonRadius(coords, centroid) {
+  var maxD2 = 0;
+  for (var i = 0; i < coords.length; i++) {
+    var dx = coords[i][0] - centroid[0], dy = coords[i][1] - centroid[1];
+    var d2 = dx * dx + dy * dy;
+    if (d2 > maxD2) maxD2 = d2;
+  }
+  return Math.sqrt(maxD2);
+}
 
 function generateSlotCenterlines(bbox, centroid, slotAngle, slotGap, slotLength, fillMode, panelCoords, panelGeoJSON, edgeMargin, slotW, taperDist, taperExp, slotMinW) {
   var angRad = slotAngle * Math.PI / 180;
@@ -1650,7 +2161,7 @@ function buildOutputSVG(cells, panelCoords, bbox, mode) {
   return svg;
 }
 
-function buildPreviewSVG(cells, panelCoords, exclusionCoords, bbox, mode, ignoredGeometry) {
+function buildPreviewSVG(cells, panelCoords, exclusionCoords, bbox, mode, ignoredGeometry, exclusionRoles) {
   var pad = 5;
   var vbX = bbox.minX - pad;
   var vbY = -(bbox.maxY + pad);
@@ -1663,12 +2174,28 @@ function buildPreviewSVG(cells, panelCoords, exclusionCoords, bbox, mode, ignore
   // Panel boundary background
   svg += '<path d="' + svgPathFromCoords(panelCoords) + '" fill="#e8e8e8" stroke="#999" stroke-width="' + strokeW.toFixed(3) + '"/>';
 
-  // Exclusion zones
-  for (var i = 0; i < exclusionCoords.length; i++) {
-    svg += '<path d="' + svgPathFromCoords(exclusionCoords[i]) + '" fill="rgba(255,80,80,0.25)" stroke="#e55" stroke-width="' + strokeW.toFixed(3) + '"/>';
+  // Exclusion / reveal zones. Reveal zones (green) are toggled on by clicking a
+  // shape in the preview; they're rendered in green so the state is obvious.
+  // data-excl-index lets the click handler know which shape was hit.
+  // Zone borders can be hidden via the preview toggle — when off, no red/green
+  // fills or strokes are drawn (and nothing is clickable, so editing is paused).
+  var exclSvg = '';
+  if (state.showZoneBorders !== false) {
+    for (var i = 0; i < exclusionCoords.length; i++) {
+      var role = (exclusionRoles && exclusionRoles[i]) || 'exclude';
+      var fill, stroke;
+      if (role === 'reveal') { fill = 'rgba(76,175,80,0.25)'; stroke = '#2e7d32'; }
+      else { fill = 'rgba(255,80,80,0.25)'; stroke = '#e55'; }
+      exclSvg += '<path class="exclusion-clickable" data-excl-index="' + i + '" d="' + svgPathFromCoords(exclusionCoords[i]) + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + strokeW.toFixed(3) + '"/>';
+    }
   }
 
+  // In holes mode the dots are opaque and drawn on top, so zones sit behind them.
+  // In inverse mode the material is punched with evenodd holes — if the zones were
+  // behind, their fills/strokes would show THROUGH the holes. So draw zones on top
+  // of the inverse material instead, giving a clean, consistent overlay.
   if (mode === 'holes') {
+    svg += exclSvg;
     for (var i = 0; i < cells.length; i++) {
       svg += '<path d="' + svgPathFromCoords(cells[i].vertices) + '" fill="#444" stroke="none"/>';
     }
@@ -1678,6 +2205,7 @@ function buildPreviewSVG(cells, panelCoords, exclusionCoords, bbox, mode, ignore
       d += ' ' + svgPathFromCoords(cells[i].vertices);
     }
     svg += '<path d="' + d + '" fill="#444" fill-rule="evenodd" stroke="none"/>';
+    svg += exclSvg;
   }
 
   // Overlay ignored construction geometry as dashed grey lines. Closed shapes
@@ -1815,7 +2343,7 @@ function buildOutputDXF(cells, shape) {
   for (var i = 0; i < cells.length; i++) {
     var cell = cells[i];
 
-    if (shape === 'circle') {
+    if (shape === 'circle' || shape === 'dots') {
       // Native DXF CIRCLE — much lighter than a polyline approximation
       var r = cell.size / 2;
       dxf += '0\nCIRCLE\n';
@@ -2004,7 +2532,11 @@ var els = {
   dxfFile: document.getElementById('dxfFile'),
   unitOverride: document.getElementById('unitOverride'),
   ignoreConstruction: document.getElementById('ignoreConstruction'),
+  ignoreDuplicateOutline: document.getElementById('ignoreDuplicateOutline'),
   showConstruction: document.getElementById('showConstruction'),
+  revealMaxSize: document.getElementById('revealMaxSize'),
+  revealMinSize: document.getElementById('revealMinSize'),
+  revealWall: document.getElementById('revealWall'),
   cellShape: document.getElementById('cellShape'),
   nominalSize: document.getElementById('nominalSize'),
   nominalSizeLabel: document.getElementById('nominalSizeLabel'),
@@ -2040,6 +2572,8 @@ var els = {
   btnDebug: document.getElementById('btnDebug'),
   previewSvg: document.getElementById('previewSvg'),
   placeholder: document.getElementById('placeholder'),
+  showBordersTop: document.getElementById('showBordersTop'),
+  showBordersReveal: document.getElementById('showBordersReveal'),
   messages: document.getElementById('messages'),
   statCount: document.getElementById('statCount'),
   statOpenArea: document.getElementById('statOpenArea'),
@@ -2183,24 +2717,27 @@ bindSliderInput('slotTaperExpSlider', 'slotTaperExp');
 // Auto-wrap listed number inputs with a range slider paired to them.
 // Each config: [inputId, min, max, step]
 [
-  ['nominalSize',   0.5, 20,   0.1],
-  ['minSize',       0.1, 10,   0.1],
-  ['webWidth',      0.1, 10,   0.1],
+  // Paired size sliders share the same range so equal thumb positions read as
+  // equal values at a glance (min-size never bigger than size in practice, so
+  // the extra headroom is harmless).
+  ['nominalSize',   0.1, 20,   0.1],
+  ['minSize',       0.1, 20,   0.1],
+  ['webWidth',      0.1, 20,   0.1],
   ['cellRotation',  0,   360,  1],
   ['slotWidth',     0.1, 20,   0.1],
-  ['slotMinWidth',  0.1, 10,   0.1],
+  ['slotMinWidth',  0.1, 20,   0.1],
   ['slotLength',    1,   500,  1],
   ['slotSpacing',   0.1, 30,   0.5],
   ['slotAngle',     0,   360,  1],
   ['edgeMargin',    0,   30,   0.5],
   ['edgeFeather',   0,   50,   0.5],
-  ['edgeExp',       0.1, 10,   0.1],
+  ['edgeExp',       0.1, 15,   0.1],
   ['exclBuffer',    0,   30,   0.5],
   ['exclFeather',   0,   30,   0.5],
-  ['exclExp',       0.1, 10,   0.1],
+  ['exclExp',       0.1, 15,   0.1],
   ['radialStart',   0,   500,  1],
   ['radialEnd',     0,   1000, 1],
-  ['radialExp',     0.1, 10,   0.1]
+  ['radialExp',     0.1, 15,   0.1]
 ].forEach(function(cfg) {
   var id = cfg[0];
   var input = document.getElementById(id);
@@ -2245,6 +2782,7 @@ bindSliderInput('slotTaperExpSlider', 'slotTaperExp');
 
 // Panel dimensions display beneath the DXF unit row.
 function updatePanelDimensions(bbox, unit) {
+  if (previewOnlyMode) return;   // hover-preview must not touch the sidebar
   var el = document.getElementById('panelDimensions');
   if (!el) return;
   if (!bbox) {
@@ -2267,7 +2805,23 @@ var shapeBtns = document.querySelectorAll('.shape-btn');
 // we stop updating it automatically.
 var SHAPE_PREFIX = {
   hexagon: 'HONEYCOMBED', triangle: 'TRIANGLED', square: 'SQUARED',
-  diamond: 'DIAMONDED', circle: 'CIRCLED', slot: 'SLOTTED'
+  diamond: 'DIAMONDED', circle: 'CIRCLED', slot: 'SLOTTED',
+  voronoi: 'VORONOI', dots: 'DOTTED'
+};
+
+// Shape-specific label vocabulary. Applied everywhere we'd otherwise say "Cell":
+// section header, control labels, and stats bar. Voronoi keeps "cell" (that's
+// the real term of art for a Voronoi region). Slot's controls are already
+// slot-specific so it isn't remapped here.
+var SHAPE_LABELS = {
+  hexagon: { singular: 'Hexagon', lower: 'hexagon', plural: 'Hexagons' },
+  triangle: { singular: 'Triangle', lower: 'triangle', plural: 'Triangles' },
+  square: { singular: 'Square', lower: 'square', plural: 'Squares' },
+  diamond: { singular: 'Diamond', lower: 'diamond', plural: 'Diamonds' },
+  circle: { singular: 'Circle', lower: 'circle', plural: 'Circles' },
+  slot: { singular: 'Slot', lower: 'slot', plural: 'Slots' },
+  voronoi: { singular: 'Cell', lower: 'cell', plural: 'Cells' },
+  dots: { singular: 'Dot', lower: 'dot', plural: 'Dots' }
 };
 var lastAutoFilename = 'HONEYCOMBED-honeycomb';
 function currentAutoFilename() {
@@ -2313,17 +2867,48 @@ function onShapeChange() {
   // If the user has customized the field, updateAutoFilename() leaves it alone.
   updateAutoFilename();
 
-  var nominalTip = '<span class="info-tip" data-tip="Target size of each cell in the interior of the panel, before any fades are applied.">i</span>';
-  if (shape === 'hexagon') {
-    els.nominalSizeLabel.innerHTML = 'Cell size (mm) ' + nominalTip;
-    els.orientationGroup.style.display = '';
-  } else if (shape === 'circle') {
-    els.nominalSizeLabel.innerHTML = 'Cell size (mm) ' + nominalTip;
-    els.orientationGroup.style.display = 'none';
-  } else if (!isSlot) {
-    els.nominalSizeLabel.innerHTML = 'Cell size (mm) ' + nominalTip;
-    els.orientationGroup.style.display = 'none';
+  // Swap "Cell" wording throughout the sidebar + stats for the current shape.
+  // Slot mode leaves its already slot-labeled controls alone.
+  var labels = SHAPE_LABELS[shape] || SHAPE_LABELS.hexagon;
+  var nominalTip = '<span class="info-tip" data-tip="Target size of each ' + labels.lower + ' in the interior of the panel, before any fades are applied.">i</span>';
+  els.nominalSizeLabel.innerHTML = labels.singular + ' size (mm) ' + nominalTip;
+  els.orientationGroup.style.display = (shape === 'hexagon') ? '' : 'none';
+
+  var minTip = '<span class="info-tip" data-tip="Smallest ' + labels.lower + ' allowed in the output. Any that would shrink below this via fade are dropped from the pattern.">i</span>';
+  var minLabel = document.getElementById('minSizeLabel');
+  if (minLabel) minLabel.innerHTML = 'Minimum ' + labels.lower + ' size (mm) ' + minTip;
+
+  var rotLabel = document.getElementById('cellRotationLabel');
+  if (rotLabel) {
+    var rotTip = '<span class="info-tip" data-tip="Rotates the entire ' + labels.lower + ' tiling grid inside the panel.">i</span>';
+    rotLabel.innerHTML = labels.singular + ' rotation (deg) ' + rotTip;
   }
+  var geomHdr = document.getElementById('cellGeometryHeader');
+  if (geomHdr) {
+    // Only replace the visible text node — keep the section-reset button child intact.
+    for (var i = 0; i < geomHdr.childNodes.length; i++) {
+      if (geomHdr.childNodes[i].nodeType === 3) { // TEXT_NODE
+        geomHdr.childNodes[i].nodeValue = labels.singular + ' Geometry';
+        break;
+      }
+    }
+  }
+  var countLbl = document.getElementById('statCountLabel');
+  var minLbl = document.getElementById('statMinLabel');
+  var maxLbl = document.getElementById('statMaxLabel');
+  if (countLbl) countLbl.textContent = 'Total ' + labels.plural.toLowerCase();
+  if (minLbl) minLbl.textContent = 'Smallest ' + labels.lower;
+  if (maxLbl) maxLbl.textContent = 'Largest ' + labels.lower;
+
+  // Voronoi & Dots are random-scatter: rotation has no meaning, and they get
+  // a "New pattern" button to reshuffle the underlying Poisson-disc seeds.
+  var isRandomScatter = shape === 'voronoi' || shape === 'dots';
+  // Rotation is meaningless for random scatter AND for circles (a circle looks
+  // identical at any angle), so hide the rotation field for those.
+  toggleField(document.getElementById('cellRotationLabel'), isRandomScatter || shape === 'circle');
+  var reBtn = document.getElementById('reshufflePattern');
+  if (reBtn) reBtn.style.display = isRandomScatter ? 'flex' : 'none';
+  if (typeof updateRevealPanelVisibility === 'function') updateRevealPanelVisibility();
 }
 shapeBtns.forEach(function(btn) {
   btn.addEventListener('click', function() {
@@ -2398,7 +2983,10 @@ function getCurrentPatternSettings() {
     radialExp: els.radialExp.value,
     outputMode: document.querySelector('input[name="outputMode"]:checked').value,
     svgFilename: els.svgFilename.value,
-    unitOverride: els.unitOverride.value
+    unitOverride: els.unitOverride.value,
+    seedNonce: state.seedNonce || 0,
+    exclusionRoles: (state.exclusionRoles || []).slice(),
+    revealSettings: JSON.parse(JSON.stringify(state.revealSettings || {}))
   };
 }
 
@@ -2444,6 +3032,20 @@ function applyPatternSettings(s) {
   els.radialExp.disabled = !s.radialEnable;
   // Slot length is disabled when Fill is on
   els.slotLength.disabled = !!s.slotFill;
+  // Restore the seed nonce (Voronoi/Dots layout). Invalidate the cache so the
+  // Poisson sampler recomputes with the restored nonce on the next regen.
+  state.seedNonce = s.seedNonce || 0;
+  state.seedCache = {}; state.baselineSeedCache = {};
+  if (s.exclusionRoles) state.exclusionRoles = s.exclusionRoles.slice();
+  if (s.revealSettings) {
+    state.revealSettings = JSON.parse(JSON.stringify(s.revealSettings));
+    els.revealMaxSize.value = state.revealSettings.maxSize;
+    els.revealMinSize.value = state.revealSettings.minSize;
+    els.revealWall.value = state.revealSettings.wall;
+    document.getElementById('revealMaxSizeSlider').value = state.revealSettings.maxSize;
+    document.getElementById('revealMinSizeSlider').value = state.revealSettings.minSize;
+    document.getElementById('revealWallSlider').value = state.revealSettings.wall;
+  }
   // Switch shape (this fires onShapeChange for the correct UI toggles) then regen
   els.cellShape.value = s.cellShape;
   onShapeChange();
@@ -2632,11 +3234,161 @@ function refreshModifiedIndicator() {
 }
 
 document.getElementById('savePatternBtn').addEventListener('click', saveCurrentPattern);
+
+document.getElementById('reshufflePattern').addEventListener('click', function() {
+  state.seedNonce = (state.seedNonce || 0) + 1;
+  state.seedCache = {}; state.baselineSeedCache = {};
+  regenerateNow();
+});
+
+// Click a panel feature in the preview (dots mode only) to toggle it between
+// 'exclude' (red, dots avoid it) and 'reveal' (green, dots pack denser inside).
+els.previewSvg.addEventListener('click', function(e) {
+  var s = els.cellShape.value;
+  if (s !== 'dots' && s !== 'voronoi') return;
+  var target = e.target;
+  var idxStr = target && target.getAttribute && target.getAttribute('data-excl-index');
+  if (idxStr === null || idxStr === undefined) return;
+  var idx = parseInt(idxStr, 10);
+  if (isNaN(idx) || idx < 0 || idx >= state.exclusionCoords.length) return;
+  if (state.armReveal) {
+    // Armed via the "Add reveal zone" button: only turn features ON, then disarm.
+    state.exclusionRoles[idx] = 'reveal';
+    state.armReveal = false;
+  } else {
+    state.exclusionRoles[idx] = (state.exclusionRoles[idx] === 'reveal' ? 'exclude' : 'reveal');
+  }
+  updateRevealPanelVisibility();
+  regenerateNow();
+});
+
+// Reveal panel sliders/inputs bidirectionally bound + regen on change.
+function bindRevealInput(sliderId, numId, key) {
+  var slider = document.getElementById(sliderId);
+  var num = document.getElementById(numId);
+  slider.addEventListener('input', function() {
+    num.value = slider.value;
+    state.revealSettings[key] = parseFloat(slider.value);
+    var s = els.cellShape.value;
+    if (s === 'dots' || s === 'voronoi') scheduleRegen();
+  });
+  num.addEventListener('input', function() {
+    slider.value = num.value;
+    state.revealSettings[key] = parseFloat(num.value);
+    var s = els.cellShape.value;
+    if (s === 'dots' || s === 'voronoi') scheduleRegen();
+  });
+}
+bindRevealInput('revealMaxSizeSlider', 'revealMaxSize', 'maxSize');
+bindRevealInput('revealMinSizeSlider', 'revealMinSize', 'minSize');
+bindRevealInput('revealWallSlider', 'revealWall', 'wall');
+
+// "Add reveal zone" button: arm selection mode so the user picks which red
+// feature to reveal by clicking it in the preview. It does NOT auto-select a
+// zone — the user chooses. Clicking the button again cancels.
+document.getElementById('addRevealBtn').addEventListener('click', function() {
+  if (!state.exclusionRoles) return;
+  state.armReveal = !state.armReveal;
+  // Arming implies editing — make sure the red/green borders are visible so
+  // the user can see (and click) the feature they want to reveal.
+  if (state.armReveal && state.showZoneBorders === false) {
+    setShowZoneBorders(true);
+  }
+  updateRevealPanelVisibility();
+});
+
+// Show / hide all exclusion & reveal borders. Two toggles drive this — one in
+// File Input, one in Reveal Zones — so keep both checkboxes and state in sync.
+function setShowZoneBorders(val) {
+  state.showZoneBorders = val;
+  els.showBordersTop.checked = val;
+  els.showBordersReveal.checked = val;
+  regenerateNow();
+}
+els.showBordersTop.addEventListener('change', function() {
+  setShowZoneBorders(els.showBordersTop.checked);
+});
+els.showBordersReveal.addEventListener('change', function() {
+  setShowZoneBorders(els.showBordersReveal.checked);
+});
+
+function updateRevealPanelVisibility() {
+  var shape = els.cellShape.value;
+  var supportsReveal = shape === 'dots' || shape === 'voronoi';
+  var roles = state.exclusionRoles || [];
+  var revealCount = roles.filter(function(r){ return r === 'reveal'; }).length;
+  var totalCount = state.exclusionCoords ? state.exclusionCoords.length : 0;
+  var panel = document.getElementById('revealPanel');
+  // Show the panel whenever the current shape supports reveal zones so the
+  // interaction is discoverable without needing to click a shape first.
+  panel.style.display = supportsReveal ? '' : 'none';
+  document.getElementById('revealCount').textContent = revealCount;
+  document.querySelector('.preview').classList.toggle('dots-clickable', supportsReveal);
+
+  // The size/wall settings only apply once a reveal zone exists — hide them until then.
+  document.getElementById('revealSettings').style.display = revealCount > 0 ? '' : 'none';
+
+  // Update the "Add reveal zone" button state
+  var addBtn = document.getElementById('addRevealBtn');
+  var availableCount = totalCount - revealCount;
+  if (availableCount === 0 && state.armReveal) state.armReveal = false;
+  addBtn.disabled = availableCount === 0;
+  addBtn.classList.toggle('armed', !!state.armReveal);
+  addBtn.querySelector('span').textContent = totalCount === 0
+    ? 'No panel features in this DXF'
+    : availableCount === 0
+      ? 'All features are sub-pattern zones'
+      : state.armReveal
+        ? 'Click a red feature to convert…'
+        : 'Add sub-pattern zone' + (availableCount > 1 ? ' (' + availableCount + ' available)' : '');
+
+  // Render the list of active sub-pattern zones with remove buttons
+  var listEl = document.getElementById('revealList');
+  listEl.innerHTML = '';
+  if (revealCount === 0) {
+    var empty = document.createElement('div');
+    empty.className = 'reveal-list-empty';
+    empty.textContent = totalCount === 0
+      ? 'This DXF has no closed inner shapes to use.'
+      : 'No sub-pattern zones yet.';
+    listEl.appendChild(empty);
+    return;
+  }
+  var revIdx = 0;
+  for (var i = 0; i < roles.length; i++) {
+    if (roles[i] !== 'reveal') continue;
+    revIdx++;
+    var row = document.createElement('div');
+    row.className = 'reveal-list-item';
+    var tag = document.createElement('span');
+    tag.className = 'rl-tag';
+    tag.textContent = 'Z' + revIdx;
+    var name = document.createElement('span');
+    name.className = 'rl-name';
+    name.textContent = 'Feature ' + (i + 1);
+    var btn = document.createElement('button');
+    btn.className = 'rl-remove';
+    btn.title = 'Remove this sub-pattern zone (back to exclude)';
+    btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+    (function(idx) {
+      btn.addEventListener('click', function() {
+        state.exclusionRoles[idx] = 'exclude';
+        updateRevealPanelVisibility();
+        regenerateNow();
+      });
+    })(i);
+    row.appendChild(tag);
+    row.appendChild(name);
+    row.appendChild(btn);
+    listEl.appendChild(row);
+  }
+}
 loadPatternsFromStorage();
 renderPatternList();
 
 // Show the auto-detected unit next to the dropdown, but only when mode is auto.
 function updateDetectedUnitBadge(unit) {
+  if (previewOnlyMode) return;   // hover-preview must not touch the sidebar
   var badge = document.getElementById('detectedUnitBadge');
   if (!badge) return;
   var isAuto = els.unitOverride.value === 'auto';
@@ -2649,6 +3401,7 @@ function updateDetectedUnitBadge(unit) {
 }
 
 function updateConstructionNote(n) {
+  if (previewOnlyMode) return;   // hover-preview must not touch the sidebar
   var el = document.getElementById('constructionNote');
   if (!el) return;
   if (n > 0) {
@@ -2820,45 +3573,15 @@ document.addEventListener('keydown', function(e) {
 setTimeout(function(){ lastSnapshotStr = JSON.stringify(snapshotState()); }, 100);
 
 // ============================================================
-// Hover-preview: hover a pattern row → temporarily apply its settings to the
-// preview only. Deliberately does NOT run onShapeChange or any UI toggle — the
-// sidebar's layout must stay perfectly stable during hover, otherwise scroll
-// shifts move the mouse off the row and create a jitter loop.
+// Hover-preview: hover a pattern row → the PREVIEW (right side) shows that
+// preset, while the sidebar stays frozen on the user's current values. We do
+// this by writing the preset values, rendering the preview, then restoring the
+// current values within the SAME synchronous turn (the browser never repaints
+// the intermediate sidebar state) — and suppressing every sidebar-mutating side
+// effect (messages/dimensions/badges/buttons) via previewOnlyMode. No show/hide,
+// no slider jitter, no scroll shift.
 // ============================================================
-var hoverPrevSnapshot = null;
-
-// Only the fields that regenerateNow actually reads. No DOM show/hide, no
-// filename updates, no disabled-state changes. Sidebar stays still; preview
-// changes.
-function applyPatternForPreview(s) {
-  els.nominalSize.value = s.nominalSize;
-  els.minSize.value = s.minSize;
-  els.webWidth.value = s.webWidth;
-  els.cellRotation.value = s.cellRotation;
-  els.slotWidth.value = s.slotWidth;
-  els.slotMinWidth.value = s.slotMinWidth;
-  els.slotLength.value = s.slotLength;
-  els.slotSpacing.value = s.slotSpacing;
-  els.slotAngle.value = s.slotAngle;
-  els.slotTaperDist.value = s.slotTaperDist;
-  els.slotTaperExp.value = s.slotTaperExp;
-  els.edgeMargin.value = s.edgeMargin;
-  els.edgeFeather.value = s.edgeFeather;
-  els.edgeExp.value = s.edgeExp;
-  els.exclBuffer.value = s.exclBuffer;
-  els.exclFeather.value = s.exclFeather;
-  els.exclExp.value = s.exclExp;
-  els.radialStart.value = s.radialStart;
-  els.radialEnd.value = s.radialEnd;
-  els.radialExp.value = s.radialExp;
-  els.slotFill.checked = !!s.slotFill;
-  els.syncExclusion.checked = !!s.syncExclusion;
-  els.radialEnable.checked = !!s.radialEnable;
-  var orient = document.querySelector('input[name="orientation"][value="' + s.orientation + '"]');
-  if (orient) orient.checked = true;
-  els.cellShape.value = s.cellShape;
-  regenerateNow();
-}
+var previewOnlyMode = false;
 
 document.getElementById('patternsList').addEventListener('mouseover', function(e) {
   var row = e.target.closest('.pattern-item');
@@ -2866,10 +3589,34 @@ document.getElementById('patternsList').addEventListener('mouseover', function(e
   if (row.classList.contains('hovering')) return;
   var p = patternState.patterns.find(function(x){ return x.id === row.dataset.patternId; });
   if (!p) return;
-  hoverPrevSnapshot = getCurrentPatternSettings();
-  applyingHistory = true;
-  applyPatternForPreview(p.settings);
-  applyingHistory = false;
+
+  // Save the internal state fields the preview needs to swap (NOT sidebar DOM).
+  var savedState = {
+    seedNonce: state.seedNonce,
+    seedCache: state.seedCache,
+    baselineSeedCache: state.baselineSeedCache,
+    exclusionRoles: state.exclusionRoles,
+    revealSettings: state.revealSettings
+  };
+
+  paramOverride = p.settings;
+  previewOnlyMode = true;
+  state.seedNonce = p.settings.seedNonce || 0;
+  state.seedCache = {}; state.baselineSeedCache = {};
+  if (p.settings.exclusionRoles) state.exclusionRoles = p.settings.exclusionRoles.slice();
+  if (p.settings.revealSettings) state.revealSettings = JSON.parse(JSON.stringify(p.settings.revealSettings));
+
+  regenerateNow();   // renders preview from paramOverride; sidebar never touched
+
+  // Restore internal state; the preview SVG keeps showing the preset.
+  state.seedNonce = savedState.seedNonce;
+  state.seedCache = savedState.seedCache;
+  state.baselineSeedCache = savedState.baselineSeedCache;
+  state.exclusionRoles = savedState.exclusionRoles;
+  state.revealSettings = savedState.revealSettings;
+  paramOverride = null;
+  previewOnlyMode = false;
+
   row.classList.add('hovering');
 });
 document.getElementById('patternsList').addEventListener('mouseout', function(e) {
@@ -2879,12 +3626,9 @@ document.getElementById('patternsList').addEventListener('mouseout', function(e)
   var to = e.relatedTarget;
   if (to && row.contains(to)) return;
   row.classList.remove('hovering');
-  if (hoverPrevSnapshot) {
-    applyingHistory = true;
-    applyPatternForPreview(hoverPrevSnapshot);
-    applyingHistory = false;
-    hoverPrevSnapshot = null;
-  }
+  // State + inputs were never changed — just re-render the preview from the
+  // live sidebar values (this also restores the real messages/dimensions).
+  regenerateNow();
 });
 
 // ============================================================
@@ -2938,18 +3682,41 @@ function setCompact(on) {
 compactBtn.addEventListener('click', function() { setCompact(!document.body.classList.contains('compact')); });
 if (localStorage.getItem('hcg_compact') === '1') setCompact(true);
 
+// Parameter source. Normally regenerateNow reads pattern values from the DOM
+// inputs. During hover-preview, paramOverride is set to a saved settings object
+// so the preview renders from those values WITHOUT reading or writing the
+// sidebar at all. When null, everything reads the live inputs as before.
+var paramOverride = null;
+function pNum(key, def) {
+  if (paramOverride) { var v = parseFloat(paramOverride[key]); return isNaN(v) ? def : v; }
+  return numVal(els[key], def);
+}
+function pBool(key) { return paramOverride ? !!paramOverride[key] : els[key].checked; }
+function pVal(key)  { return paramOverride ? paramOverride[key] : els[key].value; }
+
 function getOrientation() {
+  if (paramOverride) return paramOverride.orientation;
   return document.querySelector('input[name="orientation"]:checked').value;
 }
 function getOutputMode() {
+  if (paramOverride) return paramOverride.outputMode || document.querySelector('input[name="outputMode"]:checked').value;
   return document.querySelector('input[name="outputMode"]:checked').value;
 }
 function numVal(el, fallback) {
   var v = parseFloat(el.value);
   return isNaN(v) ? fallback : v;
 }
+// Enable/disable the Output download buttons — suppressed during hover-preview
+// so the sidebar is never touched.
+function setOutputButtons(hasOutput) {
+  if (previewOnlyMode) return;
+  els.btnDownload.disabled = !hasOutput;
+  els.btnDownloadDxf.disabled = !hasOutput;
+  els.btnDebug.disabled = !state.panelCoords;
+}
 
 function showMessages(msgs) {
+  if (previewOnlyMode) return;   // hover-preview must not touch the sidebar
   els.messages.innerHTML = msgs.map(function(m) {
     return '<div class="msg ' + m.type + '">' + m.text + '</div>';
   }).join('');
@@ -3037,7 +3804,7 @@ els.radialEnable.addEventListener('change', function() {
 
 // Attach listeners to all parameter inputs
 var paramInputs = [
-  els.unitOverride, els.ignoreConstruction, els.showConstruction,
+  els.unitOverride, els.ignoreConstruction, els.ignoreDuplicateOutline, els.showConstruction,
   els.nominalSize, els.minSize, els.webWidth, els.cellRotation,
   els.edgeMargin, els.edgeFeather, els.edgeExp,
   els.exclBuffer, els.exclFeather, els.exclExp,
@@ -3114,7 +3881,7 @@ function regenerateNow() {
   // Parse DXF
   var result;
   try {
-    result = extractShapes(dxfText, els.unitOverride.value, els.ignoreConstruction.checked);
+    result = extractShapes(dxfText, els.unitOverride.value, els.ignoreConstruction.checked, els.ignoreDuplicateOutline.checked);
   } catch (e) {
     msgs.push({ type: 'error', text: 'DXF parse error: ' + e.message });
     showMessages(msgs);
@@ -3145,6 +3912,11 @@ function regenerateNow() {
   state.panelGeoJSON = coordsToTurf(state.panelCoords);
   state.exclusionGeoJSON = state.exclusionCoords.map(coordsToTurf);
   state.centroid = polygonCentroid(state.panelCoords);
+  // Init exclusion roles: default all to 'exclude'. Only reset if count changed
+  // (so tweaks like Ignore-construction toggling preserve any reveal choices).
+  if (!state.exclusionRoles || state.exclusionRoles.length !== state.exclusionCoords.length) {
+    state.exclusionRoles = state.exclusionCoords.map(function(){ return 'exclude'; });
+  }
   state.ignoredGeometry = result.ignoredGeometry || [];
 
   if (result.exclusions.length === 0) {
@@ -3152,31 +3924,31 @@ function regenerateNow() {
   }
 
   // Read common parameters
-  var edgeM = numVal(els.edgeMargin, 3);
-  var edgeF = numVal(els.edgeFeather, 5);
-  var edgeE = numVal(els.edgeExp, 1);
-  var exclB = numVal(els.exclBuffer, 3);
-  var exclF = numVal(els.exclFeather, 5);
-  var exclE = numVal(els.exclExp, 1);
-  var radOn = els.radialEnable.checked;
-  var radS = numVal(els.radialStart, 0);
-  var radEnd = numVal(els.radialEnd, 100);
-  var radE = numVal(els.radialExp, 1);
+  var edgeM = pNum('edgeMargin', 3);
+  var edgeF = pNum('edgeFeather', 5);
+  var edgeE = pNum('edgeExp', 1);
+  var exclB = pNum('exclBuffer', 3);
+  var exclF = pNum('exclFeather', 5);
+  var exclE = pNum('exclExp', 1);
+  var radOn = pBool('radialEnable');
+  var radS = pNum('radialStart', 0);
+  var radEnd = pNum('radialEnd', 100);
+  var radE = pNum('radialExp', 1);
   var mode = getOutputMode();
   var bbox = bboxOf(state.panelCoords);
   updatePanelDimensions(bbox);
-  var shape = els.cellShape.value;
+  var shape = pVal('cellShape');
 
   if (shape === 'slot') {
     // ---- SLOT MODE ----
-    var slotW = numVal(els.slotWidth, 3);
-    var slotMinW = numVal(els.slotMinWidth, 1);
-    var slotLen = numVal(els.slotLength, 40);
-    var slotSpc = numVal(els.slotSpacing, 6);
-    var slotAng = numVal(els.slotAngle, 45);
-    var slotFill = els.slotFill.checked;
-    var taperDist = numVal(els.slotTaperDist, 30);
-    var taperExp = numVal(els.slotTaperExp, 1.5);
+    var slotW = pNum('slotWidth', 3);
+    var slotMinW = pNum('slotMinWidth', 1);
+    var slotLen = pNum('slotLength', 40);
+    var slotSpc = pNum('slotSpacing', 6);
+    var slotAng = pNum('slotAngle', 45);
+    var slotFill = pBool('slotFill');
+    var taperDist = pNum('slotTaperDist', 30);
+    var taperExp = pNum('slotTaperExp', 1.5);
 
     var rawSlots = generateSlotCenterlines(bbox, state.centroid, slotAng, slotSpc, slotLen, slotFill, state.panelCoords, state.panelGeoJSON, edgeM, slotW, taperDist, taperExp, slotMinW);
 
@@ -3230,7 +4002,7 @@ function regenerateNow() {
     }
 
     state.lastSvg = buildOutputSVG(slots, state.panelCoords, bbox, mode);
-    var preview = buildPreviewSVG(slots, state.panelCoords, state.exclusionCoords, bbox, mode, els.showConstruction.checked ? state.ignoredGeometry : null);
+    var preview = buildPreviewSVG(slots, state.panelCoords, state.exclusionCoords, bbox, mode, els.showConstruction.checked ? state.ignoredGeometry : null, state.exclusionRoles);
     els.previewSvg.setAttribute('viewBox', preview.vbX.toFixed(4) + ' ' + preview.vbY.toFixed(4) + ' ' + preview.vbW.toFixed(4) + ' ' + preview.vbH.toFixed(4));
     els.previewSvg.innerHTML = preview.inner;
     els.previewSvg.style.display = '';
@@ -3255,16 +4027,325 @@ function regenerateNow() {
     els.statMaxSize.textContent = slots.length > 0 ? maxW.toFixed(2) + ' mm' : '—';
     els.statPanelArea.textContent = panelA.toFixed(1) + ' mm²';
 
-    els.btnDownload.disabled = slots.length === 0;
-    els.btnDownloadDxf.disabled = slots.length === 0;
-    els.btnDebug.disabled = !state.panelCoords;
+    setOutputButtons(slots.length > 0);
+
+  } else if (shape === 'dots') {
+    // ---- DOTS MODE (Poisson-disc scatter of circles) ----
+    var nomSize = pNum('nominalSize', 3.5);   // dot diameter at full width
+    var minSize = pNum('minSize', 1.5);
+    var webW = pNum('webWidth', 1.5);          // min gap between dot edges
+
+    // Split exclusions by role. 'reveal' zones get their own denser dot pattern
+    // (populated after the base loop) — but the BASE pattern treats them as
+    // panel features too, so it gets the same buffer + feathering + fade around
+    // them as around normal exclusions. That eliminates the overlap between the
+    // base dots and the dense reveal dots at the boundary.
+    var revealCoords = [];
+    for (var xi = 0; xi < state.exclusionCoords.length; xi++) {
+      var role = (state.exclusionRoles && state.exclusionRoles[xi]) || 'exclude';
+      if (role === 'reveal') revealCoords.push(state.exclusionCoords[xi]);
+    }
+    // For the base pattern's exclusionScale, treat every panel feature (both
+    // exclude and reveal) as a repel zone.
+    var baseExclCoords = state.exclusionCoords;
+    var baseExclGeoJSON = state.exclusionGeoJSON;
+
+    var seedMin = nomSize + webW;
+    var seeds = getCachedPoissonSeeds(bbox.minX, bbox.minY, bbox.maxX, bbox.maxY, seedMin, 'dots');
+
+    var cells = [];
+    var circleSegs = 24;
+    for (var si = 0; si < seeds.length; si++) {
+      var px = seeds[si][0], py = seeds[si][1];
+      if (!pointInPoly(px, py, state.panelGeoJSON)) continue;
+
+      var eS = edgeScale(px, py, state.panelCoords, edgeM, edgeF, edgeE);
+      if (eS < 0) continue;
+      var xS = 1.0;
+      if (baseExclCoords.length > 0) {
+        xS = exclusionScale(px, py, baseExclCoords, baseExclGeoJSON, exclB, exclF, exclE);
+        if (xS < 0) continue;
+      }
+      var rS = 1.0;
+      if (radOn) {
+        rS = radialScale(px, py, state.centroid, radS, radEnd, radE);
+        if (rS < 0) continue;
+      }
+
+      var finalScale = Math.min(eS, xS, rS);
+      var finalDia = nomSize * finalScale;
+      if (finalDia < minSize) continue;
+
+      var dotR = finalDia / 2;
+      var verts = [];
+      for (var ci = 0; ci < circleSegs; ci++) {
+        var a = (2 * Math.PI * ci) / circleSegs;
+        verts.push([px + dotR * Math.cos(a), py + dotR * Math.sin(a)]);
+      }
+      cells.push({ cx: px, cy: py, size: finalDia, vertices: verts });
+    }
+
+    // Reveal zones: sample dense dots inside each reveal polygon.
+    if (revealCoords.length > 0) {
+      var revMaxSize = state.revealSettings.maxSize;
+      var revMinSize = state.revealSettings.minSize;
+      var revWall = state.revealSettings.wall;
+      var revDensity = revMaxSize + revWall;  // mirrors base Dots: minDist = size + wall
+      for (var rz = 0; rz < revealCoords.length; rz++) {
+        var poly = revealCoords[rz];
+        // bbox of the reveal polygon
+        var rBbox = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+        for (var pi = 0; pi < poly.length; pi++) {
+          if (poly[pi][0] < rBbox.minX) rBbox.minX = poly[pi][0];
+          if (poly[pi][0] > rBbox.maxX) rBbox.maxX = poly[pi][0];
+          if (poly[pi][1] < rBbox.minY) rBbox.minY = poly[pi][1];
+          if (poly[pi][1] > rBbox.maxY) rBbox.maxY = poly[pi][1];
+        }
+        // Poisson-disc sample within the reveal bbox at revDensity, filtered by polygon.
+        var rSalt = 'reveal-' + rz;
+        var revSeeds = getCachedPoissonSeeds(rBbox.minX, rBbox.minY, rBbox.maxX, rBbox.maxY, revDensity, rSalt);
+        for (var rs = 0; rs < revSeeds.length; rs++) {
+          var rpx = revSeeds[rs][0], rpy = revSeeds[rs][1];
+          if (!pointInPolyFast(rpx, rpy, poly)) continue;
+
+          // Skip points that fall inside a nested exclude-role zone
+          // (e.g. the counter of an "e" cut out inside a reveal glyph).
+          var inNestedExclude = false;
+          for (var ne = 0; ne < state.exclusionCoords.length; ne++) {
+            if ((state.exclusionRoles && state.exclusionRoles[ne]) !== 'reveal' &&
+                pointInPolyFast(rpx, rpy, state.exclusionCoords[ne])) { inNestedExclude = true; break; }
+          }
+          if (inNestedExclude) continue;
+
+          var reS = edgeScale(rpx, rpy, state.panelCoords, edgeM, edgeF, edgeE);
+          if (reS < 0) continue;
+          var reR = 1.0;
+          if (radOn) {
+            reR = radialScale(rpx, rpy, state.centroid, radS, radEnd, radE);
+            if (reR < 0) continue;
+          }
+          var revScale = Math.min(reS, reR);
+          var revDia = revMaxSize * revScale;
+          if (revDia < revMinSize) continue;
+
+          var rr = revDia / 2;
+          var rverts = [];
+          for (var rc = 0; rc < circleSegs; rc++) {
+            var ra = (2 * Math.PI * rc) / circleSegs;
+            rverts.push([rpx + rr * Math.cos(ra), rpy + rr * Math.sin(ra)]);
+          }
+          cells.push({ cx: rpx, cy: rpy, size: revDia, vertices: rverts });
+        }
+      }
+    }
+
+    state.lastCells = cells;
+    state.lastSlots = null;
+
+    if (cells.length === 0 && seeds.length > 0) {
+      msgs.push({ type: 'error', text: 'No dots generated. Try reducing Minimum cell size, Wall thickness, or the fade values.' });
+    }
+
+    state.lastSvg = buildOutputSVG(cells, state.panelCoords, bbox, mode);
+    var preview = buildPreviewSVG(cells, state.panelCoords, state.exclusionCoords, bbox, mode, els.showConstruction.checked ? state.ignoredGeometry : null, state.exclusionRoles);
+    els.previewSvg.setAttribute('viewBox', preview.vbX.toFixed(4) + ' ' + preview.vbY.toFixed(4) + ' ' + preview.vbW.toFixed(4) + ' ' + preview.vbH.toFixed(4));
+    els.previewSvg.innerHTML = preview.inner;
+    els.previewSvg.style.display = '';
+    els.placeholder.style.display = 'none';
+
+    var panelA = polygonArea(state.panelCoords);
+    var open = 0, minS = Infinity, maxS = 0;
+    for (var di = 0; di < cells.length; di++) {
+      open += polygonArea(cells[di].vertices);
+      if (cells[di].size < minS) minS = cells[di].size;
+      if (cells[di].size > maxS) maxS = cells[di].size;
+    }
+    els.statCount.textContent = cells.length;
+    els.statOpenArea.textContent = panelA > 0 ? (open / panelA * 100).toFixed(1) + '%' : '—';
+    els.statMinSize.textContent = cells.length ? minS.toFixed(2) + ' mm' : '—';
+    els.statMaxSize.textContent = cells.length ? maxS.toFixed(2) + ' mm' : '—';
+    els.statPanelArea.textContent = panelA.toFixed(1) + ' mm²';
+
+    setOutputButtons(cells.length > 0);
+
+  } else if (shape === 'voronoi') {
+    // ---- VORONOI MODE ----
+    var nomSize = pNum('nominalSize', 3.5);   // target cell diameter
+    var minSize = pNum('minSize', 1.5);
+    var webW = pNum('webWidth', 1.5);
+
+    // Collect reveal-zone polygons — used to add extra dense seeds inside them
+    // so those regions get finer Voronoi cells than the base pattern.
+    var voronoiRevealCoords = [];
+    for (var vxi = 0; vxi < state.exclusionCoords.length; vxi++) {
+      var vrole = (state.exclusionRoles && state.exclusionRoles[vxi]) || 'exclude';
+      if (vrole === 'reveal') voronoiRevealCoords.push(state.exclusionCoords[vxi]);
+    }
+
+    // Poisson-disc minimum distance = target cell diameter.
+    // (Voronoi cells around Poisson-disc seeds have diameter ~ minDist.)
+    var seeds = getCachedPoissonSeeds(bbox.minX, bbox.minY, bbox.maxX, bbox.maxY, nomSize, 'voronoi').slice();
+
+    // Add dense reveal seeds inside each reveal zone. They join the same
+    // Voronoi tessellation so cells there are naturally smaller.
+    if (voronoiRevealCoords.length > 0) {
+      var vrMax = state.revealSettings.maxSize;
+      var vrWall = state.revealSettings.wall;
+      var vrDens = vrMax + vrWall;
+      for (var vrz = 0; vrz < voronoiRevealCoords.length; vrz++) {
+        var vrPoly = voronoiRevealCoords[vrz];
+        var vrBB = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity };
+        for (var vrp = 0; vrp < vrPoly.length; vrp++) {
+          if (vrPoly[vrp][0] < vrBB.minX) vrBB.minX = vrPoly[vrp][0];
+          if (vrPoly[vrp][0] > vrBB.maxX) vrBB.maxX = vrPoly[vrp][0];
+          if (vrPoly[vrp][1] < vrBB.minY) vrBB.minY = vrPoly[vrp][1];
+          if (vrPoly[vrp][1] > vrBB.maxY) vrBB.maxY = vrPoly[vrp][1];
+        }
+        var vrSeeds = getCachedPoissonSeeds(vrBB.minX, vrBB.minY, vrBB.maxX, vrBB.maxY, vrDens, 'voronoi-reveal-' + vrz);
+        for (var vrs = 0; vrs < vrSeeds.length; vrs++) {
+          if (!pointInPolyFast(vrSeeds[vrs][0], vrSeeds[vrs][1], vrPoly)) continue;
+          // Skip seeds inside a nested exclude-role zone within this reveal glyph.
+          var vrNested = false;
+          for (var vne = 0; vne < state.exclusionCoords.length; vne++) {
+            if ((state.exclusionRoles && state.exclusionRoles[vne]) !== 'reveal' &&
+                pointInPolyFast(vrSeeds[vrs][0], vrSeeds[vrs][1], state.exclusionCoords[vne])) { vrNested = true; break; }
+          }
+          if (vrNested) continue;
+          seeds.push(vrSeeds[vrs]);
+        }
+      }
+    }
+
+    if (seeds.length < 3) {
+      msgs.push({ type: 'error', text: 'Voronoi needs at least 3 seed points. Try reducing Cell size.' });
+    }
+
+    // Compute Voronoi via turf. Bbox padded slightly so edge cells clip cleanly.
+    var pad = nomSize * 2;
+    var voronoiBbox = [bbox.minX - pad, bbox.minY - pad, bbox.maxX + pad, bbox.maxY + pad];
+    var seedFC = turf.featureCollection(seeds.map(function(p){ return turf.point(p); }));
+    var vor;
+    try {
+      vor = turf.voronoi(seedFC, { bbox: voronoiBbox });
+    } catch (e) {
+      msgs.push({ type: 'error', text: 'Voronoi computation failed: ' + e.message });
+      vor = null;
+    }
+
+    var cells = [];
+    if (vor && vor.features) {
+      for (var vi = 0; vi < vor.features.length; vi++) {
+        var vc = voronoiCellCoords(vor.features[vi]);
+        if (!vc) continue;
+        var vCentroid = polygonCentroidXY(vc);
+
+        // Panel + exclusion gate on the centroid
+        if (!pointInPoly(vCentroid[0], vCentroid[1], state.panelGeoJSON)) continue;
+
+        var eS = edgeScale(vCentroid[0], vCentroid[1], state.panelCoords, edgeM, edgeF, edgeE);
+        if (eS < 0) continue;
+        // Only exclude-role zones repel Voronoi cells. Reveal-role zones ARE
+        // filled with cells (from our extra dense seeds inside them), so their
+        // centroids should not be rejected here.
+        var xS = 1.0;
+        var vExclCoords = [], vExclGeo = [];
+        for (var xk = 0; xk < state.exclusionCoords.length; xk++) {
+          if ((state.exclusionRoles && state.exclusionRoles[xk]) !== 'reveal') {
+            vExclCoords.push(state.exclusionCoords[xk]);
+            vExclGeo.push(state.exclusionGeoJSON[xk]);
+          }
+        }
+        if (vExclCoords.length > 0) {
+          xS = exclusionScale(vCentroid[0], vCentroid[1], vExclCoords, vExclGeo, exclB, exclF, exclE);
+          if (xS < 0) continue;
+        }
+        var rS = 1.0;
+        if (radOn) {
+          rS = radialScale(vCentroid[0], vCentroid[1], state.centroid, radS, radEnd, radE);
+          if (rS < 0) continue;
+        }
+
+        // Size gate uses inscribed radius (min-edge-distance) so thin slivers
+        // — which have a huge max-radius but tiny narrow width — are rejected.
+        var vInscribed = polygonInscribedRadius(vc, vCentroid);
+        if (vInscribed < 1e-6) continue;
+        var wallInset = webW / 2;
+        var fadeScale = Math.min(eS, xS, rS);
+        // Effective inscribed radius after wall inset + fade
+        var effInscribed = Math.max(0, vInscribed - wallInset) * fadeScale;
+        if (effInscribed * 2 < minSize) continue;
+        // Apply shrink uniformly by ratio of final to original inscribed radius.
+        var shrinkScale = effInscribed / vInscribed;
+        var verts = scalePolygonToCentroid(vc, vCentroid, shrinkScale);
+
+        // Reject cells whose polygon crosses the panel outline or an exclusion
+        // boundary — the Voronoi tessellation doesn't know about those. Checking
+        // vertices catches the case where the centroid passes but the cell
+        // itself pokes into forbidden space. Uses native ray-casting because a
+        // turf call per vertex costs 20+ seconds per regen at scale.
+        // Reject cells whose polygon crosses the panel outline. For exclusion
+        // zones, only exclude-role ones block cells; reveal zones INTENTIONALLY
+        // hold reveal cells so vertices there are OK.
+        var outsidePanel = false, inExclusion = false;
+        for (var kv = 0; kv < verts.length; kv++) {
+          var vx = verts[kv][0], vy = verts[kv][1];
+          if (!outsidePanel && !pointInPolyFast(vx, vy, state.panelCoords)) outsidePanel = true;
+          for (var ex = 0; ex < vExclCoords.length; ex++) {
+            if (pointInPolyFast(vx, vy, vExclCoords[ex])) { inExclusion = true; break; }
+          }
+          if (inExclusion) break;
+        }
+        // Cells touching an exclusion are dropped (exclusions must stay clear).
+        if (inExclusion) continue;
+        // Cells poking past the panel edge are CLIPPED to the boundary so they hug
+        // the edge, instead of being discarded (which left a false edge margin).
+        if (outsidePanel) {
+          var clippedVerts = clipCellToPanel(verts, state.panelGeoJSON);
+          if (!clippedVerts) continue;
+          verts = clippedVerts;
+          vCentroid = polygonCentroidXY(verts);
+        }
+
+        cells.push({ cx: vCentroid[0], cy: vCentroid[1], size: effInscribed * 2, vertices: verts });
+      }
+    }
+
+    state.lastCells = cells;
+    state.lastSlots = null;
+
+    if (cells.length === 0 && seeds.length >= 3) {
+      msgs.push({ type: 'error', text: 'No Voronoi cells generated. Try reducing Minimum cell size, Wall thickness, or the fade values.' });
+    }
+
+    state.lastSvg = buildOutputSVG(cells, state.panelCoords, bbox, mode);
+    var preview = buildPreviewSVG(cells, state.panelCoords, state.exclusionCoords, bbox, mode, els.showConstruction.checked ? state.ignoredGeometry : null, state.exclusionRoles);
+    els.previewSvg.setAttribute('viewBox', preview.vbX.toFixed(4) + ' ' + preview.vbY.toFixed(4) + ' ' + preview.vbW.toFixed(4) + ' ' + preview.vbH.toFixed(4));
+    els.previewSvg.innerHTML = preview.inner;
+    els.previewSvg.style.display = '';
+    els.placeholder.style.display = 'none';
+
+    var panelA = polygonArea(state.panelCoords);
+    var open = 0, minS = Infinity, maxS = 0;
+    for (var ci = 0; ci < cells.length; ci++) {
+      var ca = polygonArea(cells[ci].vertices);
+      open += ca;
+      if (cells[ci].size < minS) minS = cells[ci].size;
+      if (cells[ci].size > maxS) maxS = cells[ci].size;
+    }
+    els.statCount.textContent = cells.length;
+    els.statOpenArea.textContent = panelA > 0 ? (open / panelA * 100).toFixed(1) + '%' : '—';
+    els.statMinSize.textContent = cells.length ? minS.toFixed(2) + ' mm' : '—';
+    els.statMaxSize.textContent = cells.length ? maxS.toFixed(2) + ' mm' : '—';
+    els.statPanelArea.textContent = panelA.toFixed(1) + ' mm²';
+
+    setOutputButtons(cells.length > 0);
 
   } else {
     // ---- CELL MODE ----
-    var nomSize = numVal(els.nominalSize, 8);
-    var minSize = numVal(els.minSize, 1.5);
-    var webW = numVal(els.webWidth, 1.5);
-    var rotDeg = numVal(els.cellRotation, 0);
+    var nomSize = pNum('nominalSize', 8);
+    var minSize = pNum('minSize', 1.5);
+    var webW = pNum('webWidth', 1.5);
+    var rotDeg = pNum('cellRotation', 0);
     var orient = getOrientation();
 
     var centers = generateCellCenters(bbox, nomSize, webW, rotDeg, shape, orient);
@@ -3310,7 +4391,7 @@ function regenerateNow() {
     }
 
     state.lastSvg = buildOutputSVG(cells, state.panelCoords, bbox, mode);
-    var preview = buildPreviewSVG(cells, state.panelCoords, state.exclusionCoords, bbox, mode, els.showConstruction.checked ? state.ignoredGeometry : null);
+    var preview = buildPreviewSVG(cells, state.panelCoords, state.exclusionCoords, bbox, mode, els.showConstruction.checked ? state.ignoredGeometry : null, state.exclusionRoles);
     els.previewSvg.setAttribute('viewBox', preview.vbX.toFixed(4) + ' ' + preview.vbY.toFixed(4) + ' ' + preview.vbW.toFixed(4) + ' ' + preview.vbH.toFixed(4));
     els.previewSvg.innerHTML = preview.inner;
     els.previewSvg.style.display = '';
@@ -3327,9 +4408,7 @@ function regenerateNow() {
       msgs.push({ type: 'info', text: stats.outsideExclusions + ' exclusion zone(s) outside panel boundary (ignored).' });
     }
 
-    els.btnDownload.disabled = cells.length === 0;
-    els.btnDownloadDxf.disabled = cells.length === 0;
-    els.btnDebug.disabled = !state.panelCoords;
+    setOutputButtons(cells.length > 0);
   }
 
   showMessages(msgs);
