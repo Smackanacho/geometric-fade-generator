@@ -631,17 +631,17 @@ input[type="range"]:disabled::-moz-range-thumb { background: #bbb; cursor: defau
   </div>
 
   <h3 data-reset="edge">Edge Buffer</h3>
-  <label>Edge margin (mm) <span class="info-tip" data-tip="Hard minimum clearance every cell or slot must keep from the panel outline. Anything closer is clipped away.">i</span></label>
+  <label>Edge buffer (mm) <span class="info-tip" data-tip="Hard minimum clearance every cell or slot must keep from the panel outline. Anything closer is clipped away.">i</span></label>
   <input type="number" id="edgeMargin" value="4" step="0.5" min="0">
   <hr>
 
-  <h3 data-reset="exclusion">Panel Buffer</h3>
+  <h3 data-reset="exclusion">Feature Buffer</h3>
   <div class="sync-row">
     <label class="sync-toggle"><input type="checkbox" id="syncExclusion"><span class="slider"></span></label>
-    <span class="sync-label" id="syncLabel">Sync with panel edge</span>
-    <span class="info-tip" data-tip="When on, the three exclusion controls below mirror the panel-edge values above. Turn off to set them independently.">i</span>
+    <span class="sync-label" id="syncLabel">Sync with Edge buffer</span>
+    <span class="info-tip" data-tip="When on, the Feature Buffer values below mirror the Edge Buffer values above. Turn off to set them independently.">i</span>
   </div>
-  <label id="exclBufferLabel">Exclusion buffer (mm) <span class="info-tip" data-tip="Hard minimum clearance around each exclusion zone. Anything closer is clipped away.">i</span></label>
+  <label id="exclBufferLabel">Feature buffer (mm) <span class="info-tip" data-tip="Hard minimum clearance around each panel feature. Anything closer is clipped away.">i</span></label>
   <input type="number" id="exclBuffer" value="3" step="0.5" min="0">
   <hr>
 
@@ -2731,13 +2731,13 @@ bindSliderInput('slotTaperExpSlider', 'slotTaperExp');
   ['slotAngle',     0,   360,  1],
   ['edgeMargin',    0,   30,   0.5],
   ['edgeFeather',   0,   50,   0.5],
-  ['edgeExp',       0.1, 10,   0.1],
+  ['edgeExp',       0.1, 15,   0.1],
   ['exclBuffer',    0,   30,   0.5],
   ['exclFeather',   0,   30,   0.5],
-  ['exclExp',       0.1, 10,   0.1],
+  ['exclExp',       0.1, 15,   0.1],
   ['radialStart',   0,   500,  1],
   ['radialEnd',     0,   1000, 1],
-  ['radialExp',     0.1, 10,   0.1]
+  ['radialExp',     0.1, 15,   0.1]
 ].forEach(function(cfg) {
   var id = cfg[0];
   var input = document.getElementById(id);
@@ -2903,7 +2903,9 @@ function onShapeChange() {
   // Voronoi & Dots are random-scatter: rotation has no meaning, and they get
   // a "New pattern" button to reshuffle the underlying Poisson-disc seeds.
   var isRandomScatter = shape === 'voronoi' || shape === 'dots';
-  toggleField(document.getElementById('cellRotationLabel'), isRandomScatter);
+  // Rotation is meaningless for random scatter AND for circles (a circle looks
+  // identical at any angle), so hide the rotation field for those.
+  toggleField(document.getElementById('cellRotationLabel'), isRandomScatter || shape === 'circle');
   var reBtn = document.getElementById('reshufflePattern');
   if (reBtn) reBtn.style.display = isRandomScatter ? 'flex' : 'none';
   if (typeof updateRevealPanelVisibility === 'function') updateRevealPanelVisibility();
